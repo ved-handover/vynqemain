@@ -4,7 +4,7 @@
 @tailwind utilities;
 @font-face {
     font-family: main;
-    src: url(./Fonts/PlusJakartaSans-VariableFont_wght.ttf) format("truetype");
+    src: url(./Fonts/Figtree-VariableFont_wght.ttf) format("truetype");
 }
 @font-face {
   font-family: secondary;

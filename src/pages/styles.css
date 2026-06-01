@@ -1,0 +1,593 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ────────────────────────────────────────────────────────────── */
+/* ROOT TOKENS */
+/* ────────────────────────────────────────────────────────────── */
+
+:root {
+  --nc-bg: #F4F4F1;
+  --nc-surface: #FFFFFF;
+  --nc-surface-alt: #F0F0EC;
+
+  --nc-border: rgba(0,0,0,0.07);
+  --nc-border-mid: rgba(0,0,0,0.13);
+
+  --nc-text: #18181A;
+  --nc-secondary: #5E5E5C;
+  --nc-muted: #9E9E96;
+
+  --nc-accent: #3B4FA8;
+  --nc-accent-lt: #EDF0FC;
+  --nc-accent-mid: #6B85E0;
+
+  --nc-sidebar: #0D0D0C;
+  --nc-sidebar-border: rgba(255,255,255,0.04);
+  --nc-sidebar-hover: rgba(255,255,255,0.055);
+  --nc-sidebar-active: rgba(99,102,241,0.18);
+  --nc-sidebar-active-text: #C7D2FE;
+  --nc-sidebar-text: rgba(255,255,255,0.32);
+  --nc-sidebar-label: rgba(255,255,255,0.18);
+
+  --radius-2xl: 14px;
+  --radius-3xl: 20px;
+
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-card-hover: 0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+  --shadow-drawer: -4px 0 40px rgba(0,0,0,0.12);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* BASE */
+/* ────────────────────────────────────────────────────────────── */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 14px; }
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  background: var(--nc-bg);
+  color: var(--nc-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.11); border-radius: 999px; }
+
+/* ────────────────────────────────────────────────────────────── */
+/* TAILWIND-COMPATIBLE COLOR UTILITIES (nc- tokens) */
+/* These let Tailwind class names like bg-nc-accent, text-nc-text work */
+/* ────────────────────────────────────────────────────────────── */
+
+/* Background utilities */
+.bg-nc-bg          { background-color: var(--nc-bg) !important; }
+.bg-nc-surface     { background-color: var(--nc-surface) !important; }
+.bg-nc-surface-alt { background-color: var(--nc-surface-alt) !important; }
+.bg-nc-accent      { background-color: var(--nc-accent) !important; }
+.bg-nc-accent-lt   { background-color: var(--nc-accent-lt) !important; }
+.bg-nc-accent-mid  { background-color: var(--nc-accent-mid) !important; }
+.bg-nc-sidebar     { background-color: var(--nc-sidebar) !important; }
+.bg-nc-border      { background-color: var(--nc-border) !important; }
+
+/* Text utilities */
+.text-nc-text      { color: var(--nc-text) !important; }
+.text-nc-secondary { color: var(--nc-secondary) !important; }
+.text-nc-muted     { color: var(--nc-muted) !important; }
+.text-nc-accent    { color: var(--nc-accent) !important; }
+.text-nc-accent-mid{ color: var(--nc-accent-mid) !important; }
+
+/* Border utilities */
+.border-nc-border  { border-color: var(--nc-border) !important; }
+.border-nc-accent  { border-color: var(--nc-accent) !important; }
+.border-nc-accent-mid { border-color: var(--nc-accent-mid) !important; }
+
+/* Divide utilities */
+.divide-nc-border > * + * { border-color: var(--nc-border); }
+
+/* ────────────────────────────────────────────────────────────── */
+/* TABLE */
+/* ────────────────────────────────────────────────────────────── */
+
+table { width: 100%; border-collapse: collapse; }
+
+thead th {
+  padding: 9px 14px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--nc-muted);
+  background: var(--nc-surface-alt);
+  border-bottom: 1px solid var(--nc-border);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+thead th:first-child { border-radius: 0; }
+
+tbody tr {
+  border-bottom: 1px solid var(--nc-border);
+  transition: background 0.1s ease;
+}
+
+tbody tr:last-child { border-bottom: none; }
+
+tbody tr:hover { background: rgba(240,240,236,0.65); }
+
+tbody td { padding: 9px 14px; font-size: 12.5px; }
+
+/* ────────────────────────────────────────────────────────────── */
+/* ANIMATIONS */
+/* ────────────────────────────────────────────────────────────── */
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(52px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.appear    { animation: slideUp 0.24s cubic-bezier(0.4,0,0.2,1) both; }
+.fade-in   { animation: fadeIn 0.15s ease both; }
+.slide-in  { animation: slideInRight 0.22s cubic-bezier(0.4,0,0.2,1) both; }
+.live-dot  { animation: pulseSoft 2.2s ease-in-out infinite; }
+
+/* ────────────────────────────────────────────────────────────── */
+/* CARD */
+/* ────────────────────────────────────────────────────────────── */
+
+.nc-card {
+  background: var(--nc-surface);
+  border: 1px solid var(--nc-border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.nc-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* TAGS */
+/* ────────────────────────────────────────────────────────────── */
+
+.nc-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.nc-tag-green  { background: #F0FDF4; color: #15803D; border: 1px solid #DCFCE7; }
+.nc-tag-red    { background: #FEF2F2; color: #B91C1C; border: 1px solid #FEE2E2; }
+.nc-tag-amber  { background: #FFFBEB; color: #B45309; border: 1px solid #FEF3C7; }
+.nc-tag-blue   { background: #EEF2FF; color: #4338CA; border: 1px solid #E0E7FF; }
+.nc-tag-muted  { background: var(--nc-surface-alt); color: var(--nc-secondary); border: 1px solid var(--nc-border); }
+.nc-tag-purple { background: #FAF5FF; color: #7E22CE; border: 1px solid #F3E8FF; }
+
+/* ────────────────────────────────────────────────────────────── */
+/* BUTTONS */
+/* ────────────────────────────────────────────────────────────── */
+
+.nc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+}
+
+.nc-btn:active { transform: scale(0.975); }
+
+/* Solid — primary accent */
+.nc-btn-solid {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+  background: var(--nc-accent);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(59,79,168,0.3), 0 0 0 0 rgba(59,79,168,0);
+}
+
+.nc-btn-solid:hover {
+  background: #3347a0;
+  box-shadow: 0 3px 10px rgba(59,79,168,0.35);
+}
+
+.nc-btn-solid:active { transform: scale(0.975); }
+
+/* Ghost — secondary */
+.nc-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid var(--nc-border);
+  color: var(--nc-secondary);
+}
+
+.nc-btn-ghost:hover {
+  background: var(--nc-surface-alt);
+  color: var(--nc-text);
+  border-color: var(--nc-border-mid);
+}
+
+.nc-btn-ghost:active { transform: scale(0.975); }
+
+.nc-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.12s ease;
+  background: #FEF2F2;
+  color: #B91C1C;
+  border: 1px solid #FEE2E2;
+}
+
+.nc-btn-danger:hover { background: #FEE2E2; }
+
+.nc-btn:disabled,
+.nc-btn-solid:disabled,
+.nc-btn-ghost:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* INPUT */
+/* ────────────────────────────────────────────────────────────── */
+
+.nc-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--nc-border);
+  border-radius: 10px;
+  background: var(--nc-surface);
+  color: var(--nc-text);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.nc-input::placeholder { color: var(--nc-muted); }
+
+.nc-input:focus {
+  border-color: var(--nc-accent-mid);
+  box-shadow: 0 0 0 3px rgba(107,133,224,0.12);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* SELECT */
+/* ────────────────────────────────────────────────────────────── */
+
+.nc-select {
+  padding: 7px 30px 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--nc-border);
+  background-color: var(--nc-surface);
+  color: var(--nc-text);
+  font-size: 12px;
+  appearance: none;
+  outline: none;
+  cursor: pointer;
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%239CA3AF' d='M5 7L1 3h8z'/%3E%3C/svg%3E");
+  transition: border-color 0.12s ease;
+}
+
+.nc-select:focus {
+  border-color: var(--nc-accent-mid);
+  box-shadow: 0 0 0 3px rgba(107,133,224,0.12);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* FILTER PILL */
+/* ────────────────────────────────────────────────────────────── */
+
+.filter-pill {
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--nc-border);
+  background: var(--nc-surface);
+  color: var(--nc-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--nc-accent-mid);
+  color: var(--nc-accent);
+  background: var(--nc-accent-lt);
+}
+
+.filter-pill.active {
+  background: var(--nc-accent);
+  color: #ffffff;
+  border-color: var(--nc-accent);
+  box-shadow: 0 2px 8px rgba(59,79,168,0.28);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* SIDEBAR — fully reworked */
+/* ────────────────────────────────────────────────────────────── */
+
+/* The outer sidebar wrapper uses bg-nc-sidebar from Tailwind via
+   the utility we defined above, plus these classes fill in the rest */
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--nc-sidebar-text);
+  transition: background 0.13s ease, color 0.13s ease;
+  user-select: none;
+  position: relative;
+}
+
+.nav-item:hover {
+  background: var(--nc-sidebar-hover);
+  color: rgba(255,255,255,0.72);
+}
+
+.nav-item.active {
+  background: var(--nc-sidebar-active);
+  color: var(--nc-sidebar-active-text);
+  font-weight: 500;
+}
+
+/* Active left-edge accent bar */
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.5px;
+  height: 16px;
+  border-radius: 999px;
+  background: #818CF8;
+}
+
+.sidebar-section-label {
+  margin-top: 18px;
+  margin-bottom: 3px;
+  padding: 0 10px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--nc-sidebar-label);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* PROGRESS */
+/* ────────────────────────────────────────────────────────────── */
+
+.nc-progress-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.07);
+  overflow: hidden;
+}
+
+.nc-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* STATS */
+/* ────────────────────────────────────────────────────────────── */
+
+.stat-label {
+  margin-bottom: 5px;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--nc-muted);
+}
+
+.stat-num {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--nc-text);
+  line-height: 1;
+  font-family: 'Syne', sans-serif;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* SIGNAL ROW — was completely missing */
+/* ────────────────────────────────────────────────────────────── */
+
+.signal-row {
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: var(--nc-surface);
+  border: 1px solid var(--nc-border);
+  border-left-width: 3px; /* overridden per-item via style */
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.13s ease, background 0.13s ease;
+  cursor: default;
+}
+
+.signal-row:hover {
+  background: var(--nc-surface-alt);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* DRAWER */
+/* ────────────────────────────────────────────────────────────── */
+
+.nc-drawer-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.22);
+  z-index: 90;
+  backdrop-filter: blur(2px);
+  animation: fadeIn 0.15s ease both;
+}
+
+.nc-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 460px;
+  background: var(--nc-surface);
+  z-index: 91;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-drawer);
+  animation: slideInRight 0.22s cubic-bezier(0.4,0,0.2,1) both;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* TOOLTIP */
+/* ────────────────────────────────────────────────────────────── */
+
+.nc-tooltip {
+  background: #141413;
+  border-radius: 12px;
+  padding: 10px 13px;
+  color: rgba(255,255,255,0.88);
+  font-size: 11.5px;
+  border: 1px solid rgba(255,255,255,0.07);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.25);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* TOP BAR */
+/* ────────────────────────────────────────────────────────────── */
+
+/* The top bar uses bg-nc-surface from our utility above +
+   Tailwind border, shadow etc. We add extra polish here */
+
+/* ────────────────────────────────────────────────────────────── */
+/* UTILS */
+/* ────────────────────────────────────────────────────────────── */
+
+.font-display  { font-family: 'Syne', sans-serif; }
+.font-mono-nc  { font-family: 'JetBrains Mono', monospace; }
+.text-balance  { text-wrap: balance; }
+
+.nc-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--nc-secondary);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* RING / FOCUS utilities for selected cards */
+/* ────────────────────────────────────────────────────────────── */
+
+.ring-nc-accent-mid {
+  --tw-ring-color: var(--nc-accent-mid);
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* KPI CARD ICON BOXES — color combos used in Dashboard */
+/* ────────────────────────────────────────────────────────────── */
+
+/* These are standard Tailwind classes (bg-indigo-50, etc.)
+   so they work fine without any extra CSS */
+
+/* ────────────────────────────────────────────────────────────── */
+/* INTEGRATION / REPORT CARDS */
+/* ────────────────────────────────────────────────────────────── */
+
+/* Additional card variant — subtle inset surface */
+.nc-surface-card {
+  background: var(--nc-surface-alt);
+  border: 1px solid var(--nc-border);
+  border-radius: 14px;
+  transition: background 0.13s ease;
+}
+
+.nc-surface-card:hover {
+  background: #eaeae6;
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* RESPONSIVE / LAYOUT helpers */
+/* ────────────────────────────────────────────────────────────── */
+
+/* Prevent layout shift when sidebar collapses */
+.sidebar-transition {
+  transition: width 0.2s cubic-bezier(0.4,0,0.2,1);
+}

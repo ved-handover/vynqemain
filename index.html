@@ -7,19 +7,20 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,...your existing svg..." />
 
     <!-- 1. TrackFlow SDK -->
-    <script defer src="http://localhost:3251/track.js?k=tf_19XX5tYzlTkpg649H4rDoRQDCY2anP0H&c=eyJoZWF0bWFwIjp0cnVlfQ=="></script>
-
+<script defer src="http://localhost:4032/track.js?k=tf_1PIZyFBCMBG9Rqnq7haCDJKbAoqlbJgG"></script>
     <!-- 2. TrackFlow Nudge UI — displays nudges from SSE stream -->
-    <script defer src="/trackflow-nudge.js"></script>
 
     <!-- 3. Google Analytics — fix the placeholder -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-XXXXXXXXXX'); // replace with real ID
-    </script>
+   <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LR5V3LXE1J"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-LR5V3LXE1J');
+</script>
   </head>
   <body>
     <div id="root"></div>
