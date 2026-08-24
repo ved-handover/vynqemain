@@ -4,7 +4,13 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { GitCompare, Fingerprint, Sparkles, HeartHandshake } from "lucide-react";
+import {
+  GitCompare,
+  Fingerprint,
+  Sparkles,
+  Sparkle,
+  HeartHandshake,
+} from "lucide-react";
 import { Squircle } from "@squircle-js/react";
 
 import cardBg from "../../assets/bg.jpeg";
@@ -17,15 +23,11 @@ gsap.registerPlugin(ScrollTrigger);
  */
 const SolutionCard = React.forwardRef(function SolutionCard(
   { icon, title, desc, bgVariant = "pan" },
-  wrapperRef
+  wrapperRef,
 ) {
-const isFlipped = bgVariant === "pan-flip" || bgVariant === "rl-flip";
+  const isFlipped = bgVariant === "pan-flip" || bgVariant === "rl-flip";
   const motionName =
-    bgVariant === "lr"
-      ? "bg-lr"
-      : bgVariant === "rl"
-      ? "bg-rl"
-      : "bg-pan";
+    bgVariant === "lr" ? "bg-lr" : bgVariant === "rl" ? "bg-rl" : "bg-pan";
 
   return (
     <div ref={wrapperRef} className="will-change-transform">
@@ -35,10 +37,8 @@ const isFlipped = bgVariant === "pan-flip" || bgVariant === "rl-flip";
         className="
           group relative overflow-hidden
           text-white
-          shadow-[0_26px_70px_rgba(0,0,0,0.22)]
-          transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
-          hover:scale-[1.02]
-          hover:-translate-y-1
+       
+       
         "
       >
         {/* background (outer handles hover scale, inner handles motion + optional flip) */}
@@ -47,7 +47,6 @@ const isFlipped = bgVariant === "pan-flip" || bgVariant === "rl-flip";
             absolute inset-0
             will-change-transform
             transition-transform duration-[2000ms] ease-out
-            group-hover:scale-[1.15]
           "
         >
           <div
@@ -57,7 +56,9 @@ const isFlipped = bgVariant === "pan-flip" || bgVariant === "rl-flip";
               // animate background-position (no transform conflict with hover)
               animation: `${motionName} 7s ease-in-out infinite alternate`,
               // flip only the image layer for card 2
-              transform: isFlipped ? "rotate(180deg) scale(1.02)" : "scale(1.02)",
+              transform: isFlipped
+                ? "rotate(180deg) scale(1.02)"
+                : "scale(1.02)",
             }}
           />
         </div>
@@ -70,9 +71,9 @@ const isFlipped = bgVariant === "pan-flip" || bgVariant === "rl-flip";
           className="
             relative flex flex-col
             p-7 sm:p-8 md:p-9
-            min-h-[360px] sm:min-h-[380px] md:min-h-[410px]
+            min-h-[150px] sm:min-h-[380px] md:min-h-[410px]
             transition-[min-height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
-            group-hover:min-h-[390px] sm:group-hover:min-h-[410px] md:group-hover:min-h-[440px]
+         
           "
         >
           {/* icon */}
@@ -102,12 +103,7 @@ const isFlipped = bgVariant === "pan-flip" || bgVariant === "rl-flip";
 
           {/* description */}
           <p
-            className="
-              text-[13px] sm:text-[14px] md:text-[15px]
-              leading-relaxed flex items-start
-              text-white/70
-              transition-all duration-500
-            "
+            className="mt-3 text-[14px]  font-medium sm:text-base md:text-xl leading-relaxed text-[#ffffff]/90"
             style={{
               display: "-webkit-box",
               WebkitLineClamp: 3,
@@ -117,7 +113,7 @@ const isFlipped = bgVariant === "pan-flip" || bgVariant === "rl-flip";
             {desc}
           </p>
 
-          <div className="h-0 group-hover:h-2 transition-all duration-500" />
+          <div className="h-0 transition-all duration-500" />
         </div>
 
         {/* bg motion keyframes */}
@@ -157,36 +153,35 @@ export default function Solution() {
   // card wrapper refs
   const cardRefs = useRef([]);
 
-const cards = useMemo(
-  () => [
-    {
-      title: "Intent Continuity",
-      desc: "Maintains intent continuity across interactions as they unfold.",
-      icon: <GitCompare size={22} strokeWidth={1.25} />,
-      bgVariant: "pan",
-    },
-    {
-      title: "Progression Positioning",
-      desc: "Establishes a clear progression position within active decision environments.",
-      icon: <Fingerprint size={22} strokeWidth={1.25} />,
-      bgVariant: "pan-flip",
-    },
-    {
-      title: "Contextual Alignment",
-      desc: "Aligns actions with live contextual conditions.",
-      icon: <Sparkles size={22} strokeWidth={1.25} />,
-      bgVariant: "lr",
-    },
-    {
-      title: "Structured Advancement",
-      desc: "Sustains structured advancement toward execution.",
-      icon: <HeartHandshake size={22} strokeWidth={1.25} />,
-      bgVariant: "rl-flip",
-    },
-  ],
-  []
-);
-
+  const cards = useMemo(
+    () => [
+      {
+        title: "Understand ",
+        desc: "Make better sense of what matters.",
+        icon: <GitCompare size={22} strokeWidth={1.25} />,
+        bgVariant: "pan",
+      },
+      {
+        title: "Respond",
+        desc: "Support better responses as circumstances evolve.",
+        icon: <Fingerprint size={22} strokeWidth={1.25} />,
+        bgVariant: "pan-flip",
+      },
+      {
+        title: "Connect",
+        desc: "Work across increasingly connected environments.",
+        icon: <Sparkles size={22} strokeWidth={1.25} />,
+        bgVariant: "lr",
+      },
+      {
+        title: "Act",
+        desc: "Support intelligent decisions and actions.",
+        icon: <HeartHandshake size={22} strokeWidth={1.25} />,
+        bgVariant: "rl-flip",
+      },
+    ],
+    [],
+  );
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -231,12 +226,12 @@ const cards = useMemo(
             ease: "power3.out",
             stagger: 0.085,
           },
-          "-=0.25"
+          "-=0.25",
         )
         .to(
           pRef.current,
           { y: 0, opacity: 1, duration: 0.65, ease: "power3.out" },
-          "-=0.35"
+          "-=0.35",
         )
         .to(
           cardEls,
@@ -250,7 +245,7 @@ const cards = useMemo(
             ease: "power3.out",
             stagger: 0.14,
           },
-          "-=0.25"
+          "-=0.25",
         );
       const st = ScrollTrigger.create({
         trigger: section,
@@ -263,7 +258,6 @@ const cards = useMemo(
         // ✅ play the timeline a single time
         onEnter: () => tl.play(0),
       });
-
 
       return () => {
         st?.kill();
@@ -291,12 +285,13 @@ const cards = useMemo(
       <div className="w-full py-20 sm:py-24 md:py-28">
         <div className="mx-auto w-full max-w-7xl">
           {/* header (LEFT aligned) */}
-          <div className="max-w-3xl text-left">
+          <div className="max-w-5xl text-left">
             <div
               ref={eyebrowRef}
-              className="flex items-center gap-2 text-[10px] sm:text-xs uppercase tracking-[0.28em] text-[#121212]/45"
+              className="flex items-center justify-start gap-2 text-sm uppercase tracking-relaxed text-[#121212]/70"
             >
-              <span className="inline-flex h-2 w-2 rounded-full bg-[#121212]/25" />
+              <Sparkle className="h-4 w-4 text-[#121212]/70" />
+
               <span>The Solution</span>
             </div>
 
@@ -308,15 +303,15 @@ const cards = useMemo(
                 leading-[1.1]
               "
             >
-Structured Continuity in Motion
+              A New Layer for <br /> Intelligent Systems.
             </h2>
 
             <p
               ref={pRef}
-              className="mt-5 text-[14px] sm:text-base md:text-lg leading-relaxed text-[#121212]/65"
+              className="mt-5 sm:mt-6 text-[14px]  font-medium sm:text-base md:text-xl leading-relaxed text-[#121212]/70"
             >
-            Designed for industries where decision continuity matters — including financial services, enterprise technology, healthcare systems, public sector programs, and multi-stakeholder environments.
-
+              Designed With a unique approach to helping intelligent systems
+              operate across complex and changing environments.
             </p>
           </div>
 
@@ -360,7 +355,7 @@ function splitHeadingIntoLines(el) {
             </span>
           </span>
         </span>
-      `
+      `,
     )
     .join('<span style="display:block; height:0.18em;"></span>');
 

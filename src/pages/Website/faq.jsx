@@ -105,62 +105,61 @@ export default function FAQ() {
     []
   );
 
-  const faqs = useMemo(
-    () => [
-      {
-        id: "faq-1",
-        q: "Is this a CRM, marketing tool, or automation platform?",
-        a: "No. It does not execute actions, automate workflows, or manage systems of record.",
-      },
-     
-      {
-        id: "faq-3",
-        q: "What does this system fundamentally focus on?",
-        a: "It focuses on continuity of understanding across interactions rather than execution, control, or automation.",
-      },
-      {
-        id: "faq-4",
-        q: "What type of problems is it designed to address?",
-        a: "Situations where fragmented engagement leads to loss of context, unclear progression, or inconsistent decision experiences.",
-      },
-      {
-        id: "faq-5",
-        q: "What does it not attempt to do?",
-        a: "It does not replace existing platforms, control execution, automate judgment, or centralize ownership.",
-      },
-      {
-        id: "faq-6",
-        q: "How does it work alongside existing tools?",
-        a: "All existing systems continue to operate as they do today. This layer remains independent and does not interfere with workflows, authority, or ownership.",
-      },
-      {
-        id: "faq-7",
-        q: "What type of environments is this intended for?",
-        a: "Environments where decisions unfold over time, judgment cannot be fully automated, and continuity and clarity matter more than speed alone.",
-      },
-      {
-        id: "faq-8",
-        q: "What does “engagement” mean in this context?",
-        a: "Engagement begins as a bounded evaluation, not a forced journey, migration, or automated funnel.",
-      },
-      {
-        id: "faq-9",
-        q: "Does it define intent, preferences, or outcomes?",
-        a: "No. Those remain external. This system concerns itself only with how understanding evolves across interactions.",
-      },
-      {
-        id: "faq-10",
-        q: "Does this impact existing workflows or operational responsibility?",
-        a: "No. Operational responsibility, execution, and system ownership remain unchanged.",
-      },
-      {
-        id: "faq-11",
-        q: "How is impact evaluated?",
-        a: "Impact is assessed through improvements in clarity, continuity, and progression across interactions—without altering existing execution or control.",
-      },
-    ],
-    []
-  );
+const faqs = useMemo(
+  () => [
+    {
+      id: "faq-1",
+      q: "What is Vynqe?",
+      a: "Vynqe is technology for intelligent systems operating across environments where information, situations, and conditions continuously change.",
+    },
+    {
+      id: "faq-2",
+      q: "What is the Cognitive Object?",
+      a: "The Cognitive Object is a building block developed by Vynqe for systems that need to work with changing information, conditions, and interactions.",
+    },
+    {
+      id: "faq-3",
+      q: "What does Vynqe mean by “changing environments”?",
+      a: "A changing environment is one where events, information, interactions, decisions, or conditions can evolve while a system is operating. What is relevant to a system at one point may therefore change over time.",
+    },
+    {
+      id: "faq-4",
+      q: "What kinds of systems can Vynqe work with?",
+      a: "Vynqe is designed to work across AI agents, enterprise systems, real-time decisioning environments, RTB, and machine-to-machine (M2M) systems.",
+    },
+    {
+      id: "faq-5",
+      q: "Does Vynqe replace existing systems?",
+      a: "No. Vynqe is designed to work across existing systems and environments, allowing different systems to remain operational in their own ways while working within connected environments.",
+    },
+    {
+      id: "faq-6",
+      q: "Can Vynqe work with AI agents?",
+      a: "Yes. Vynqe is designed for environments where AI agents and other autonomous systems need to operate while the situations and conditions around them continue to change.",
+    },
+    {
+      id: "faq-7",
+      q: "Can Vynqe be used for real-time decisioning?",
+      a: "Yes. Vynqe is designed for decision environments where signals and conditions can change continuously and where decisions may need to respond to those changes.",
+    },
+    {
+      id: "faq-8",
+      q: "What does Vynqe do across different systems?",
+      a: "Vynqe provides an infrastructure layer for working across different systems, information, and environments as situations evolve. It is designed to help systems remain useful as the conditions around them change.",
+    },
+    {
+      id: "faq-9",
+      q: "Is Vynqe limited to a specific industry or use case?",
+      a: "No. The underlying technology is designed to support different applications, workflows, and intelligent systems. Its relevance depends on the environment, systems, and decisions involved.",
+    },
+    {
+      id: "faq-10",
+      q: "How can I explore Vynqe for my environment?",
+      a: "Tell us about the systems, decisions, or environment you are working with. We can explore how Vynqe may fit into that environment and what can be built around it.",
+    },
+  ],
+  []
+);
 
   // ✅ Auto-split FAQs into 2 columns (works for any number, incl 11)
   const mid = Math.ceil(faqs.length / 2);

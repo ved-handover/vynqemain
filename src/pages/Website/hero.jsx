@@ -92,7 +92,7 @@ export default function Hero() {
           playsInline
           style={{ transform: "scaleX(-1)" }}
         />
-        <div className="absolute inset-0 bg-black/40 shadow-[inset_0_0_120px_rgba(0,0,0,0.85)]" />
+        <div className="absolute inset-0 bg-black/60 shadow-[inset_0_0_120px_rgba(0,0,0,0.85)]" />
       </div>
 
       {/* Content */}
@@ -104,25 +104,26 @@ export default function Hero() {
     text-[32px]
     sm:text-[40px]
     md:text-[48px]
-    lg:text-[56px]
+    lg:text-[54px]
     leading-tight
     md:leading-[1.08]
   "
 >
-  Turn Conversations into <br className="hidden sm:block" />
-  Guided Journeys
-</h1>
+ Technology for Systems  <br className="hidden sm:block" />
+ That Need to Understand and Act</h1>
 
 
         <p
           ref={pRef}
           className="
-            mt-5 max-w-xl text-white/80 font-medium
-            text-sm sm:text-base md:text-lg
+            mt-5 max-w-2xl text-white/90 font-medium
+            text-sm sm:text-base md:text-xl
             leading-relaxed
           "
         >
-      Vynqe enables businesses to align user intent with structured progression across complex decision environments.
+   Intelligent systems are entering environments where situations, decisions and actions continuously evolve.
+Understand what is happening. Respond to what matters.
+
         </p>
 
       

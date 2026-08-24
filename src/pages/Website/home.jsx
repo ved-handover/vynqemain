@@ -4,10 +4,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import Header from "./header";
 import Hero from "./hero";
-import Problem from "./problem";
+import Problem from "./gap";
 import Solution from "./solution";
 import Values from "./values";
-import Kynos from "./kynos";
+import Interface from "./interface";
 import About from "./about";
 import Demo from "./contact";
 import Footer from "./footer";
@@ -95,12 +95,12 @@ export default function HomePage() {
         <Problem />
         <Solution />
         <Values />
-        <Kynos />
+        <Interface />
         <About />
         <Demo />
+
       </main>
 
-      {/* <Footer nav={nav} /> */}
-    </div>
+   </div>
   );
 }

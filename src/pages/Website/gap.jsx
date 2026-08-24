@@ -11,6 +11,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MessageSquare, Route, Compass, Clock } from "lucide-react";
 import { Squircle } from "@squircle-js/react";
+import { Sparkle } from 'lucide-react';
 
 import p1 from "../../assets/p1.jpeg";
 import p2 from "../../assets/p2.jpeg";
@@ -33,8 +34,9 @@ const ProblemTile = React.forwardRef(function ProblemTile(
         cornerSmoothing={1}
         className="
           group relative overflow-hidden
-          bg-[#FBFAF8]
-          shadow-3xl
+          bg-[#fffff]
+          drop-shadow-3xl
+          
           transition-all duration-300
           hover:-translate-y-1 hover:shadow-[0_22px_70px_rgba(0,0,0,0.09)]
         "
@@ -67,8 +69,8 @@ const ProblemTile = React.forwardRef(function ProblemTile(
         {/* Foreground */}
         <div className="relative z-10 flex h-full flex-col">
           {/* Top area: SINGLE icon */}
-          <div className="relative h-[180px] sm:h-[300px] md:h-[400px]">
-            <div className="absolute inset-0 flex items-center justify-center">
+          <div className="relative h-[180px] sm:h-[300px] md:h-[400px] ">
+            <div className="absolute inset-0 flex items-center justify-center ">
               <div
                 className="
                   flex h-14 w-14 items-center justify-center rounded-2xl
@@ -95,7 +97,7 @@ const ProblemTile = React.forwardRef(function ProblemTile(
             <h3 className="text-[15px] sm:text-[16px] md:text-[17px] font-semibold text-[#121212]/90 leading-snug">
               {title}
             </h3>
-            <p className="hidden">{desc}</p>
+            <p className="hidden ">{desc}</p>
           </div>
 
           {/* Hover overlay (title + desc). Appears only on hover. */}
@@ -109,10 +111,8 @@ const ProblemTile = React.forwardRef(function ProblemTile(
               group-hover:translate-y-0 group-hover:opacity-100
             "
           >
-            <h3 className="text-[15px] sm:text-[16px] md:text-[17px] font-semibold leading-snug text-white">
-              {title}
-            </h3>
-            <p className="mt-3 text-[13px] sm:text-[14px] md:text-[15px] leading-relaxed text-white/80">
+           
+            <p className="mt-3 text-[14px]  font-medium sm:text-base md:text-xl leading-relaxed text-[#ffffff]/90">
               {desc}
             </p>
           </div>
@@ -145,26 +145,26 @@ export default function Problem() {
   () => [
     {
       Icon: MessageSquare,
-      title: "Fragmentation",
-      desc: "Signals disperse across platforms, preventing continuity at the moment decisions are made.",
+      title: "Information ",
+      desc: "Information is not the whole picture.Systems can receive information without everything required to interpret it effectively.",
       image: p1,
     },
     {
       Icon: Route,
-      title: "Uncertainty",
-      desc: "Parallel actions lack shared context, weakening real-time judgment.",
+      title: "Situation",
+      desc: "The same situation can look different across systems. Different environments can produce different understandings of what matters.",
       image: p2,
     },
     {
       Icon: Compass,
-      title: "Opacity",
-      desc: "Progression cues remain buried within operational noise across systems and sectors.",
+      title: "Dynamics",
+      desc: "Situations keep changing.What matters in one moment can change as new information, events and decisions emerge.",
       image: p3,
     },
     {
       Icon: Clock,
-      title: "Drag",
-      desc: "Delays compound when decisions rely on fragmented, non-synchronous inputs.",
+      title: "Autonomy",
+      desc: "Intelligent systems are becoming more independent.AI agents, automated workflows and machines increasingly make decisions within their own environments.",
       image: p4,
     },
   ],
@@ -387,12 +387,14 @@ export default function Problem() {
     <div className="mx-auto w-full max-w-7xl">
 
       {/* Header */}
-      <div className="mx-auto max-w-3xl text-center">
+      <div className="mx-auto max-w-5xl text-center">
         <div
           ref={eyebrowRef}
-          className="flex items-center justify-center gap-2 text-[10px] sm:text-xs uppercase tracking-[0.28em] text-[#121212]/45"
+          className="flex items-center justify-center gap-2 text-sm uppercase tracking-relaxed text-[#121212]/70"
         >
-          <span className="inline-flex h-2 w-2 rounded-full bg-[#121212]/25" />
+       
+              <Sparkle  className="h-4 w-4 text-[#121212]/70"/>
+
           <span>The Gap</span>
         </div>
 
@@ -404,14 +406,15 @@ export default function Problem() {
             leading-[1.1]
           "
         >
-          When Systems Lack Continuity, Progress Breaks.
+Systems exchange information. <br /> Situations remain fragmented.
         </h2>
 
         <p
           ref={pRef}
-          className="mt-5 sm:mt-6 text-[14px] sm:text-base md:text-lg leading-relaxed text-[#121212]/65"
+          className="mt-5 sm:mt-6 text-[14px]  font-medium sm:text-base md:text-xl leading-relaxed text-[#121212]/70"
         >
-          Users interact across channels. Teams act independently. Without system alignment, signals remain disconnected and decisions lose momentum.
+         Modern systems operate across different data, processes and decision environments, making it increasingly difficult to maintain a consistent understanding of what is happening.
+
         </p>
       </div>
 
@@ -433,8 +436,10 @@ export default function Problem() {
 
       {/* ✅ Footer Line */}
       <div className="mt-16 sm:mt-20 text-center">
-        <p className="text-[13px] sm:text-sm md:text-base text-[#121212]/55 leading-relaxed max-w-4xl mx-auto">
-          This challenge persists across financial services, enterprise technology, healthcare systems, public sector programs, and other multi-layered decision environments.
+        <p className="text-text-[14px]  font-medium sm:text-base md:text-xl leading-relaxed text-[#121212]/70">
+       The challenge is helping systems make better decisions as situations and conditions change. <br />
+Vynqe works at this layer.
+
         </p>
       </div>
 

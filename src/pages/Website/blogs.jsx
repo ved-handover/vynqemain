@@ -1,10 +1,13 @@
 import React, { useState, useMemo } from "react";
 import Header from "./header";
-import herobg from "../../assets/herobg.gif";
+import { Home } from "lucide-react";
 
-// ✅ IMPORT YOUR BLOG IMAGES
-import cpaasImg from "../../assets/p5.jpeg";
-import saasImg from "../../assets/p3.jpeg";
+// Local Images
+import blog1 from "../../assets/blog1.jpeg";
+import blog2 from "../../assets/blog2.jpeg";
+import blog3 from "../../assets/blog3.jpeg";
+import Contact from "./contact.jsx";
+import heroImage from "../../assets/bloghero.png";
 
 export default function VynqeBlog() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -21,122 +24,135 @@ export default function VynqeBlog() {
     []
   );
 
-  const articles = [
-    {
-      category: "TECHNOLOGY",
-      categoryColor: "text-blue-700",
-      title: "Communication as Code: The CPaaS Revolution",
-      subtitle:
-        "Communication isn't just a feature anymore—it's infrastructure. Every text verification, video call, and real-time notification is now a fundamental building block of modern applications.",
-      date: "March 16, 2026",
-      read: "8 min read",
-      href: "/blogs/cpaas",
-      image: cpaasImg, // ✅ use image
-    },
-    {
-      category: "STRATEGY",
-      categoryColor: "text-pink-700",
-      title: "Stop the Bleed: Diagnosing SaaS Churn",
-      subtitle:
-        "Most SaaS companies only notice churn at renewal. The real story starts months earlier—hidden inside onboarding gaps and missed activation moments.",
-      date: "April 9, 2026",
-      read: "9 min read",
-      href: "/blogs/churn",
-      image: saasImg, // ✅ use image
-    },
-  ];
+  const articles = useMemo(
+    () => [
+      {
+        category: "TECHNOLOGY",
+        title: "How Apps Talk",
+        subtitle:
+          "The technology behind the messages, calls, and notifications you use every day.",
+        date: "March 16, 2026",
+        read: "8 min read",
+        href: "/blogs/cpaas",
+        image: blog1,
+      },
+      {
+        category: "STRATEGY",
+        title: "Why Customers Leave",
+        subtitle:
+          "Why customers stop using a product and what businesses can do before it's too late.",
+        date: "April 9, 2026",
+        read: "9 min read",
+        href: "/blogs/churn",
+        image: blog2,
+      },
+      {
+        category: "TECHNOLOGY",
+        title: "The Rise of Machine-to-Machine Payments",
+        subtitle:
+          "How autonomous software is learning to exchange value and why the internet needs a native payment protocol.",
+        date: "April 28, 2026",
+        read: "9 min read",
+        href: "/blogs/m2m-payments",
+        image: blog3, // Temporary until blog3.jpeg is ready
+      },
+    ],
+    []
+  );
 
   return (
-    <div className="bg-[#F9F8F6] min-h-screen text-[#121212] font-sans">
-      <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} nav={nav} />
+    <div className="min-h-screen bg-white text-[#121212]">
+      <Header
+        menuOpen={menuOpen}
+        setMenuOpen={setMenuOpen}
+        nav={nav}
+      />
 
       {/* HERO */}
-      <div className="max-w-[1200px] mx-auto px-6 pt-24 pb-16 text-center">
-        <h1 className="text-[60px] md:text-[100px] font-bold tracking-tight leading-none mb-8">
-          The vynqe Blog
-        </h1>
+      <div className="max-w-[1200px] w-full mx-auto px-6 pt-24 md:pt-28">
+        <div
+  className="relative rounded-[28px] overflow-hidden px-6 py-12 md:py-20 text-center"
+  style={{
+    backgroundImage: `url(${heroImage})`,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
+  }}
+>
+        
+          {/* Dark overlay */}
+          <div className="absolute inset-0 bg-black/20" />
 
-        {/* FEATURED */}
-        <div className="grid md:grid-cols-2 bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100">
-          <div className="p-12 text-left flex flex-col justify-center">
-            <div className="text-xs font-semibold text-gray-400 mb-4 uppercase tracking-widest">
-              Why We Write
-            </div>
+          {/* Content */}
+          <div className="relative z-10">
+            <h1 className="text-[40px] md:text-[64px] leading-[1.08] tracking-tight max-w-[820px] mx-auto text-white font-semibold">
+              Beyond the
+              <br />
+              obvious.
+            </h1>
 
-            <h2 className="text-4xl font-bold leading-tight mb-6">
-              Ideas shape products. Writing shapes ideas.
-            </h2>
-
-            <p className="text-gray-600 text-lg mb-6 leading-relaxed">
-              The best tech companies don't just build—they explain. Blogs are where
-              raw thinking becomes clarity.
+            <p className="text-white/80 text-base md:text-lg max-w-[560px] mx-auto mt-6">
+              Perspectives on building better decisions through enduring
+              context.
             </p>
-
-            <p className="text-gray-600 text-lg leading-relaxed">
-              At VYNQE, we write to think better, build faster, and share what works.
-            </p>
-          </div>
-
-          <div className="relative h-[400px] overflow-hidden">
-            <img
-              src={herobg}
-              alt="Blog Hero"
-              className="w-full h-full object-cover"
-            />
           </div>
         </div>
       </div>
 
-      {/* ARTICLES */}
-      <div className="max-w-[1200px] mx-auto px-6 pb-20">
-        <div className="flex items-center justify-between pb-3 mb-8 border-b-2 border-[#121212]">
-          <span className="text-[11px] font-bold tracking-[0.14em] uppercase">
-            All Articles
-          </span>
+      {/* BODY */}
+         {/* BODY */}
+      <div className="max-w-[1200px] mx-auto px-6 py-16 grid md:grid-cols-[220px_1fr] gap-12 md:gap-16">
+        {/* Sidebar */}
+        <div>
+          <h2 className="text-[24px] font-semibold md:text-[28px] leading-tight">
+            Dive in by topic,
+            <br />
+            or read what's new.
+          </h2>
         </div>
 
-        <div className="flex flex-col divide-y divide-gray-100">
-          {articles.map((article, i) => (
-            <a
-              key={article.href}
-              href={article.href}
-              className="grid md:grid-cols-[1fr_300px] gap-8 items-center py-8 group"
-            >
-              {/* TEXT */}
-              <div>
-                <div
-                  className={`text-[10px] font-bold uppercase mb-2 ${article.categoryColor}`}
-                >
-                  {article.category}
+        {/* Articles */}
+        <div>
+          <div className="border-b border-black/10 pb-4 mb-8">
+            <span className="text-[16px] font-light">Latest</span>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-10">
+            {articles.map((article) => (
+              <a
+                key={article.href}
+                href={article.href}
+                className="group flex flex-col"
+              >
+                <div className="h-[210px] rounded-xl overflow-hidden mb-5">
+                  <img
+                    src={article.image}
+                    alt={article.title}
+                    className="w-full h-full border-b object-cover transition duration-500 group-hover:scale-105"
+                  />
                 </div>
 
-                <h3 className="text-[22px] font-bold mb-2 group-hover:underline">
+                <h3 className="text-[22px] leading-snug mb-2 group-hover:underline font-semibold">
                   {article.title}
                 </h3>
 
-                <p className="text-[15px] text-gray-500 mb-4">
+                <p className="text-gray-500 text-[14px] leading-relaxed line-clamp-2 mb-4">
                   {article.subtitle}
                 </p>
 
-                <div className="flex items-center gap-2 text-xs text-gray-400">
+                <div className="flex items-center gap-2 text-xs text-gray-400 mt-auto">
                   <span>{article.date}</span>
-                  <span className="w-1 h-1 bg-gray-300 rounded-full" />
+                  <span className="w-1 h-1 rounded-full bg-gray-300" />
                   <span>{article.read}</span>
                 </div>
-              </div>
-
-              {/* ✅ IMAGE (REAL IMAGE NOW) */}
-              <div className="h-[180px] rounded-xl overflow-hidden">
-                <img
-                  src={article.image}
-                  alt={article.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                />
-              </div>
-            </a>
-          ))}
+              </a>
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* Contact Section */}
+      <Contact />
     </div>
   );
 }

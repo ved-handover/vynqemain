@@ -1,223 +1,74 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import Header from "./header";
 import Footer from "./contact";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line, ComposedChart, Cell, LabelList,
+  ComposedChart, BarChart, Bar, AreaChart, Area, XAxis, YAxis,
+  CartesianGrid, Tooltip, ResponsiveContainer, Cell,
 } from "recharts";
 import { ArrowLeft } from "lucide-react";
-import churnVideo from "../../assets/saasblog.mp4";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import cpaasVideo from "../../assets/blog2.mp4";
 import React from "react";
+import HERO_BG from "../../assets/art2.png";
+gsap.registerPlugin(ScrollTrigger);
 
-/* ─── DATA ──────────────────────────────────────────────────────── */
-const META = { date: "April 9, 2026", read: "9 min read", category: "STRATEGY" };
+/* ─── META ───────────────────────────────────────────────────── */
+const META = { date: "March 16, 2026", read: "7 min read", category: "Customer Success" };
+const DEK = "Why customers stop using a product—and what businesses can do before it's too late.";
 
-const HERO_INTRO =
-  "Most SaaS companies only notice churn at renewal. By then, it's already too late. The real story starts months earlier—hidden inside onboarding gaps, missed activation moments, and pricing friction that quietly erodes trust.";
 
-const STATS = [
-  { value: "5–7×", label: "Cost to acquire vs. retain a customer", src: "Forrester Research", href: "https://www.forrester.com" },
-  { value: "67%", label: "Of churn is preventable with early signals", src: "Gainsight", href: "https://www.gainsight.com" },
-  { value: "90 days", label: "Window where most churn seeds are planted", src: "Intercom Blog", href: "https://www.intercom.com/blog" },
-];
-
-const HREF = {
-  intercom:   "https://www.intercom.com/blog",
-  gartner:    "https://www.gartner.com",
-  amplitude:  "https://amplitude.com/blog",
-  gainsight:  "https://www.gainsight.com",
-  forrester:  "https://www.forrester.com",
-  tomtunguz:  "https://tomtunguz.com",
-  openview:   "https://openview.com",
-  paddle:     "https://paddle.com",
-  totango:    "https://www.totango.com",
-  looker:     "https://www.looker.com",
-  reforge:    "https://reforge.com",
-  stripe:     "https://stripe.com",
-  newrelic:   "https://newrelic.com",
-  pagerduty:  "https://www.pagerduty.com",
-  g2:         "https://www.g2.com",
-};
-
-const SECTIONS = [
-  {
-    id: "problem",
-    label: "THE BLIND SPOT",
-    heading: "Churn Doesn't Start at Renewal",
-    body: "Renewal is where churn shows up on a spreadsheet. But the actual decision to leave was made weeks—sometimes months—earlier. A customer who logs in less, skips their QBR, stops submitting support tickets, or quietly stops inviting teammates has already checked out mentally. Watching renewal rates alone is like diagnosing a fever after the patient has left the hospital.",
-  },
-  {
-    id: "onboarding",
-    label: "THE FIRST 90 DAYS",
-    heading: "Onboarding Is Where Trust Is Made or Broken",
-    bodyParts: [
-      { text: "The first 90 days are everything. According to " },
-      { text: "Intercom's research", href: HREF.intercom },
-      { text: ", customers who don't reach their first meaningful success moment within the first few weeks are dramatically more likely to churn—often before ever engaging a sales team about renewal. The product has to prove itself fast. If it doesn't, no amount of outreach saves the relationship." },
-    ],
-    links: [
-      { text: "Intercom Blog", href: HREF.intercom },
-      { text: "Forrester Research", href: HREF.forrester },
-      { text: "Gainsight", href: HREF.gainsight },
-    ],
-    note: "The fastest-churning customers often look like good leads—high intent, fast signups, early adoption. The problem isn't motivation. It's friction. A single broken workflow, a confusing setup step, or a missing integration can silently kill a promising relationship before it starts.",
-    noteLink: { text: "Gainsight", href: HREF.gainsight },
-    subsections: [
-      { title: "Generic Onboarding Kills Engagement", body: "One flow for everyone is a flow built for no one. Enterprise buyers need compliance walkthroughs. Developers want API docs upfront. Ops teams want integration guides first. Segmented onboarding built around customer type reliably outperforms one-size-fits-all." },
-      { title: "Internal Process Drag", body: "Most onboarding delays aren't caused by the customer. They're caused by the vendor—slow provisioning, manual setup steps, disjointed handoffs between sales and success teams. Fixing internal drag is the fastest onboarding win most companies overlook." },
-    ],
-  },
-  {
-    id: "activation",
-    label: "THE REAL METRIC",
-    heading: "Activation Isn't a Login. It's a Lightbulb.",
-    bodyParts: [
-      { text: "Most teams define activation wrong. Logging in isn't activation. Completing a setup wizard isn't activation. " },
-      { text: "Amplitude's framework", href: HREF.amplitude },
-      { text: " is clear: activation happens when a customer performs the specific action that is statistically correlated with long-term retention for their segment. That action is different for every product—and finding it requires comparing retained vs. churned cohorts, not guessing." },
-    ],
-    links: [
-      { text: "Amplitude Blog", href: HREF.amplitude },
-      { text: "Reforge", href: HREF.reforge },
-      { text: "Looker Analytics", href: HREF.looker },
-    ],
-    subsections: [
-      { title: "The Signup Growth Trap", body: "Strong signup numbers make teams feel safe. But signups that don't activate are noise—they inflate dashboards while masking genuine adoption problems underneath. High growth can hide broken activation for months before it shows up in renewal data." },
-      { title: "Segment-Specific Milegreys", body: "The activation action for an enterprise user is rarely the same as for an SMB user. Measuring one activation rate for your entire user base averages away the insight. Segment first, then find the milegrey that matters in each group." },
-    ],
-  },
-  {
-    id: "segments",
-    label: "THE HIDDEN PATTERN",
-    heading: "Aggregate Metrics Are Lying to You",
-    bodyParts: [
-      { text: "A company-level churn rate of 8% can hide a 22% churn rate in a specific segment. " },
-      { text: "OpenView's SaaS benchmarks", href: HREF.openview },
-      { text: " consistently show that non-uniform churn across customer types is the norm, not the exception. Without cohort-level visibility, you're flying blind—making retention investments in the wrong places and missing the segments that actually need help." },
-    ],
-    links: [
-      { text: "OpenView Partners", href: HREF.openview },
-      { text: "Amplitude Blog", href: HREF.amplitude },
-    ],
-    note: "ICP drift is a stealth churn driver. When sales expands into adjacent segments before the product is ready, churn spikes in those new segments—but it's often chalked up to 'market fit issues' rather than premature expansion. The data usually tells a clearer story than the narrative does.",
-    noteLink: { text: "OpenView Partners", href: HREF.openview },
-  },
-  {
-    id: "pricing",
-    label: "THE FRICTION POINT",
-    heading: "Pricing Confusion Is a Retention Problem",
-    bodyParts: [
-      { text: "Customers who feel surprised by their bill churn. " },
-      { text: "Paddle's pricing research", href: HREF.paddle },
-      { text: " across B2B SaaS companies shows that value transparency functions as a direct retention lever—customers who clearly understand what they're paying for and why stay longer. Pricing surprises, unexpected seat overages, and unclear usage limits consistently rank among the top churn drivers in exit surveys, according to " },
-      { text: "G2's churn data", href: HREF.g2 },
-      { text: "." },
-    ],
-    links: [
-      { text: "Paddle Pricing Research", href: HREF.paddle },
-      { text: "G2 Reviews & Churn Data", href: HREF.g2 },
-    ],
-    subsections: [
-      { title: "Outcome-Aligned Pricing Retains Better", body: "When pricing maps to customer outcomes—seats used, revenue generated, workflows automated—it becomes self-evidently fair. Customers can see the value they're getting reflected in what they pay. Misaligned pricing metrics create resentment that compounds over time." },
-      { title: "Surprise Is the Enemy", body: "Usage-based billing is powerful but risky. Without clear visibility into spend trajectories, customers get hit with unexpected invoices. A single billing shock late in a contract year poisons renewal conversations that were otherwise on track." },
-    ],
-  },
-  {
-    id: "proactive",
-    label: "THE PLAYBOOK",
-    heading: "Get There Before the Customer Decides to Leave",
-    bodyParts: [
-      { text: "Reactive customer success—waiting for red flags before reaching out—is fighting a battle that's mostly already lost. " },
-      { text: "Gainsight's benchmarks", href: HREF.gainsight },
-      { text: " show proactive programs deliver meaningfully better retention than reactive models. The difference isn't effort—it's timing. The same conversation that fails at day 300 succeeds at day 60." },
-    ],
-    links: [
-      { text: "Gainsight", href: HREF.gainsight },
-      { text: "Forrester Research", href: HREF.forrester },
-      { text: "Totango", href: HREF.totango },
-    ],
-    subsections: [
-      { title: "Build an Integrated Risk Score", body: "Product usage, support ticket frequency, stakeholder engagement, NPS trends, and billing health all signal churn risk independently. The most effective teams combine these signals into a unified health score that surfaces accounts needing attention months before renewal." },
-      { title: "Timing Is the Intervention", body: "Reaching out 30 days before a renewal isn't proactive—it's just less late. Proactive success means making contact at the first meaningful drop in engagement, regardless of where the customer is in their contract year." },
-      { title: "Performance Matters More Than Features", body: "Slow load times, reliability incidents, and downtime are invisible churn drivers that product and success teams often silo separately. Customers don't distinguish between a product bug and a reliability failure—both erode trust at the same rate." },
-    ],
-  },
-  {
-    id: "data",
-    label: "THE FOUNDATION",
-    heading: "You Can't Fix What You Can't See",
-    bodyParts: [
-      { text: "Bad data is the silent partner in most churn problems. " },
-      { text: "Amplitude's instrumentation research", href: HREF.amplitude },
-      { text: " shows widespread gaps—untracked interactions, broken identity resolution, dashboards that disagree with billing systems. When your churn analytics are built on incomplete data, you're optimizing based on a distorted picture. The fix isn't a new tool. It's clean instrumentation of what you already have." },
-    ],
-    links: [
-      { text: "Amplitude Data Analytics", href: HREF.amplitude },
-      { text: "Looker Analytics", href: HREF.looker },
-      { text: "Reforge", href: HREF.reforge },
-      { text: "Stripe", href: HREF.stripe },
-    ],
-    subsections: [
-      { title: "Involuntary Churn Is Recoverable", body: "A meaningful slice of SaaS churn isn't a product decision—it's a billing failure. Failed payments, expired cards, and procurement delays cause revenue loss that automated dunning and proactive billing outreach can largely recover, according to Stripe's payment data." },
-      { title: "Renewal Ops Is an Underrated Lever", body: "Long B2B approval cycles create churn risk through delay alone. Accounts that intended to renew get tangled in procurement timelines and legal reviews. Early flagging, automated reminders, and clear renewal paperwork reduce the friction that turns willing customers into involuntary churners." },
-    ],
-  },
-  {
-    id: "closing",
-    label: "THE TAKEAWAY",
-    heading: "Churn Is Diagnosable. Start Earlier.",
-    bodyParts: [
-      { text: "The companies that win on retention don't have magic. They have earlier visibility. They define activation correctly. They segment their cohorts. They build proactive success programs instead of reactive rescue squads. " },
-      { text: "Tomtunguz's analysis", href: HREF.tomtunguz },
-      { text: " frames it simply: early intervention is cheaper than renewal rescue—always. The data from " },
-      { text: "Gainsight", href: HREF.gainsight },
-      { text: ", " },
-      { text: "Forrester", href: HREF.forrester },
-      { text: ", and " },
-      { text: "Intercom", href: HREF.intercom },
-      { text: " all point the same direction. The best time to prevent churn was at onboarding. The second best time is right now." },
-    ],
-  },
-];
-
-const SOURCES = [
-  { text: "Intercom — Onboarding & Retention", href: HREF.intercom },
-  { text: "Gainsight — Customer Success", href: HREF.gainsight },
-  { text: "Amplitude — Product Analytics", href: HREF.amplitude },
-  { text: "Forrester — B2B Research", href: HREF.forrester },
-  { text: "OpenView Partners — SaaS Benchmarks", href: HREF.openview },
-  { text: "Paddle — Pricing Research", href: HREF.paddle },
-  { text: "G2 — Churn Survey Data", href: HREF.g2 },
-  { text: "Totango — Renewal Management", href: HREF.totango },
-  { text: "Stripe — Payment & Billing", href: HREF.stripe },
-  { text: "Tomtunguz — SaaS Strategy", href: HREF.tomtunguz },
+const TOC = [
+  { id: "early-signals", label: "Early signals" },
+  { id: "first-90-days", label: "First 90 days" },
+  { id: "onboarding", label: "Onboarding" },
+  { id: "activation", label: "Activation" },
+  { id: "segments", label: "Segments" },
+  { id: "pricing", label: "Pricing" },
+  { id: "proactive", label: "Proactive support" },
+  { id: "data", label: "Better data" },
 ];
 
 /* ─── CHART DATA ─────────────────────────────────────────────── */
-const RETENTION_DATA = [
-  { stage: "Day 1",   strong: 100, delayed: 100, poor: 100 },
-  { stage: "Day 7",   strong: 78,  delayed: 62,  poor: 45  },
-  { stage: "Day 30",  strong: 65,  delayed: 42,  poor: 22  },
-  { stage: "Day 90",  strong: 58,  delayed: 28,  poor: 8   },
-  { stage: "Day 180", strong: 52,  delayed: 18,  poor: 3   },
-  { stage: "Day 365", strong: 48,  delayed: 12,  poor: 1   },
+// "Churn starts long before renewal" — activity trend in the weeks leading up to cancellation
+const ENGAGEMENT_DECLINE = [
+  { week: "12 wks out", activity: 92 },
+  { week: "9 wks out", activity: 78 },
+  { week: "6 wks out", activity: 61 },
+  { week: "3 wks out", activity: 38 },
+  { week: "Cancel", activity: 14 },
 ];
 
-const CASCADE_DATA = [
-  { stage: "Onboarding",       remaining: 100, color: "#3b82f6" },
-  { stage: "Activation",       remaining: 85,  color: "#22c55e" },
-  { stage: "Value Realized",   remaining: 72,  color: "#f59e0b" },
-  { stage: "Habituation",      remaining: 64,  color: "#f97316" },
-  { stage: "Expansion",        remaining: 58,  color: "#ef4444" },
-  { stage: "Renewal",          remaining: 52,  color: "#b91c1c" },
+// "Looking at averages can hide problems" — blended churn rate vs segment-level churn rate
+const SEGMENT_CHURN = [
+  { segment: "Overall (blended)", rate: 8 },
+  { segment: "Enterprise", rate: 3 },
+  { segment: "Mid-market", rate: 11 },
+  { segment: "SMB", rate: 22 },
 ];
 
-const CHURN_DRIVERS = [
-  { name: "Poor Onboarding / TTV", value: 82, color: "#dc2626" },
-  { name: "Pricing Confusion",     value: 71, color: "#ea580c" },
-  { name: "Low Feature Adoption",  value: 65, color: "#d97706" },
-  { name: "No Proactive CSM",      value: 58, color: "#16a34a" },
-  { name: "Data / Billing Gaps",   value: 43, color: "#9333ea" },
+// "Activation is more than logging in" — fast vs slow activation cohorts
+const ACTIVATION_COMPARISON = [
+  { metric: "12-mo retention", slow: 54, fast: 87 },
+  { metric: "Expansion rate", slow: 12, fast: 34 },
+  { metric: "Feature adoption", slow: 31, fast: 68 },
+];
+
+// "Pricing can push customers away" — relative weight of common pricing complaints
+const PRICING_FRICTION = [
+  { issue: "Unexpected charges", weight: 79 },
+  { issue: "Hidden usage limits", weight: 68 },
+  { issue: "Surprise seat upgrades", weight: 55 },
+  { issue: "Sudden usage spikes", weight: 47 },
+];
+
+// "Don't wait until customers are unhappy" — share of at-risk accounts caught before they complain
+const PROACTIVE_SHIFT = [
+  { quarter: "Q1", proactive: 22 },
+  { quarter: "Q2", proactive: 31 },
+  { quarter: "Q3", proactive: 44 },
+  { quarter: "Q4", proactive: 58 },
+  { quarter: "Q5", proactive: 69 },
 ];
 
 /* ─── HOOKS ──────────────────────────────────────────────────── */
@@ -243,9 +94,24 @@ function useReadingProgress() {
       setProgress(Math.min(100, Math.max(0, pct)));
     };
     window.addEventListener("scroll", update, { passive: true });
+    update();
     return () => window.removeEventListener("scroll", update);
   }, []);
   return progress;
+}
+
+// Used to shrink the horizontal-bar charts' fixed Y-axis label width
+// on narrow viewports — a 140px label column was eating nearly half
+// the available plot width on a phone-sized article column.
+function useIsMobile(breakpoint = 640) {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < breakpoint);
+    check();
+    window.addEventListener("resize", check, { passive: true });
+    return () => window.removeEventListener("resize", check);
+  }, [breakpoint]);
+  return isMobile;
 }
 
 /* ─── FADE UP ────────────────────────────────────────────────── */
@@ -257,8 +123,8 @@ function FadeUp({ children, delay = 0, className = "" }) {
       className={className}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(26px)",
-        transition: `opacity 0.7s cubic-bezier(0.4,0,0.2,1) ${delay}s, transform 0.7s cubic-bezier(0.4,0,0.2,1) ${delay}s`,
+        transform: visible ? "translateY(0)" : "translateY(16px)",
+        transition: `opacity 0.6s ease ${delay}s, transform 0.6s ease ${delay}s`,
       }}
     >
       {children}
@@ -266,404 +132,641 @@ function FadeUp({ children, delay = 0, className = "" }) {
   );
 }
 
-/* ─── EXT LINK ───────────────────────────────────────────────── */
-function ExtLink({ href, children, variant = "inline" }) {
-  if (variant === "pill") {
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-pink-700 border border-pink-300/50 rounded-full px-3.5 py-1 bg-pink-50 hover:bg-pink-100 hover:border-pink-400/60 transition-all duration-200 hover:-translate-y-px"
-      >
-        <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-          <circle cx="4" cy="4" r="3" fill="currentColor" opacity="0.6" />
-        </svg>
-        {children}
-        <svg width="9" height="9" viewBox="0 0 10 10" fill="none" className="opacity-55">
-          <path d="M2 8L8 2M8 2H3.5M8 2V6.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-        </svg>
-      </a>
-    );
-  }
+/* ─── FIXED BACK BUTTON ──────────────────────────────────────────
+   Apple-style monochromatic pill, frosted white. Lives outside the
+   Hero so it's fixed to the viewport for the entire page, not just
+   while scrolled through the hero. Top-left with generous margin.
+------------------------------------------------------------------ */
+function BackButton() {
   return (
     <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-0.5 text-pink-700 font-semibold no-underline relative group"
+      href="/blogs"
+      className="fixed top-6 left-6 md:top-8 md:left-8 z-[100] inline-flex items-center gap-1.5
+               p-4 rounded-full no-underline
+                 bg-white/90 backdrop-blur-md
+                 shadow-[0_2px_10px_rgba(0,0,0,0.12)]
+                 text-neutral-800 text-[13px] font-medium
+                 hover:bg-white hover:shadow-[0_4px_14px_rgba(0,0,0,0.16)]
+                 active:scale-[0.97]
+                 transition-all duration-200"
     >
-      {children}
-      <svg width="9" height="9" viewBox="0 0 10 10" fill="none" className="flex-shrink-0 opacity-60 ml-px">
-        <path d="M2 8L8 2M8 2H3.5M8 2V6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-      <span className="absolute bottom-[-1px] left-0 w-0 h-px bg-pink-700 group-hover:w-full transition-all duration-200" />
+      <ArrowLeft size={20} strokeWidth={2} />
+      
     </a>
   );
 }
 
-function RichBody({ parts }) {
-  if (!parts) return null;
+/* ─── BASIC ELEMENTS ─────────────────────────────────────────── */
+function P({ children }) {
+  return <p className="text-[17.5px] leading-[1.85] text-neutral-700 mb-6">{children}</p>;
+}
+
+function H2({ id, children }) {
   return (
-    <p className="text-base leading-relaxed text-grey-700 font-normal mb-5">
-      {parts.map((p, i) =>
-        p.href
-          ? <ExtLink key={i} href={p.href}>{p.text}</ExtLink>
-          : <span key={i}>{p.text}</span>
-      )}
-    </p>
+    <h2 id={id} className="scroll-mt-24 text-[27px] md:text-[32px] font-semibold tracking-tight text-neutral-900 mt-20 mb-6">
+      {children}
+    </h2>
   );
 }
 
-/* ─── CHART TOOLTIP ──────────────────────────────────────────── */
-function ChartTooltip({ active, payload, label, formatter }) {
-  if (!active || !payload?.length) return null;
+function Quote({ children }) {
   return (
-    <div className="bg-white border border-grey-200 rounded shadow-lg px-3.5 py-2.5 text-xs">
-      {label && <p className="font-bold mb-1.5 text-grey-900">{label}</p>}
-      {payload.map((p, i) => (
-        <p key={i} style={{ color: p.color || p.stroke }} className="my-0.5">
-          {p.name}: <strong>{formatter ? formatter(p.value, p.name) : p.value}</strong>
+    <FadeUp>
+      <blockquote className="my-12 max-w-[560px] border-l-2 border-neutral-900 pl-6">
+        <p className="text-[21px] md:text-[23px] leading-snug tracking-tight text-neutral-900">{children}</p>
+      </blockquote>
+    </FadeUp>
+  );
+}
+
+function Callout({ children }) {
+  return (
+    <FadeUp>
+      <div className="my-9 p-6 max-w-[600px] bg-neutral-100 rounded-xl">
+        <p className="text-[15.5px] leading-relaxed text-neutral-600">{children}</p>
+      </div>
+    </FadeUp>
+  );
+}
+
+/* ─── CHART CHROME ───────────────────────────────────────────────
+   Shared kicker + caption wrapper so every chart in the article
+   reads as one consistent system rather than one-off widgets.
+------------------------------------------------------------------ */
+function ChartFrame({ kicker, caption, children }) {
+  return (
+    <FadeUp>
+      <div className="my-12">
+        <p className="text-[11px] font-medium tracking-widest uppercase text-neutral-400 mb-5">
+          {kicker}
         </p>
-      ))}
-    </div>
+        {children}
+        {caption && <p className="text-[13px] text-neutral-400 mt-3">{caption}</p>}
+      </div>
+    </FadeUp>
   );
 }
 
-/* ─── RETENTION CURVE CHART ──────────────────────────────────── */
-function RetentionCurveChart({ animate }) {
+const CHART_TOOLTIP_STYLE = "bg-white border border-neutral-200 rounded-lg px-3 py-2 text-xs shadow-sm";
+
+/* ─── CHART: engagement decline before cancellation ─────────────
+   Simple bar, same silhouette as the article's original market
+   chart — here tracking activity index in the weeks before churn.
+------------------------------------------------------------------ */
+function EngagementDeclineChart({ animate }) {
   return (
-    <div
-      className="border border-grey-200 rounded p-6 bg-white/50 my-7"
-      style={{
-        opacity: animate ? 1 : 0,
-        transform: animate ? "translateY(0)" : "translateY(20px)",
-        transition: "opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s",
-      }}
+    <ChartFrame
+      kicker="Product activity before cancellation"
+      caption="Illustrative login and usage trend in the weeks leading up to churn."
     >
-      <p className="text-[10px] font-semibold tracking-widest uppercase text-center text-grey-400 mb-5">
-        Cohort Retention Curves · By Onboarding Quality
-      </p>
-      <ResponsiveContainer width="100%" height={300}>
-        <ComposedChart data={RETENTION_DATA} margin={{ top: 10, right: 30, left: 10, bottom: 10 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" vertical={false} />
-          <XAxis dataKey="stage" tick={{ fontSize: 12, fill: "#888" }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 11, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={v => `${v}%`} domain={[0, 100]} />
-          <Tooltip content={<ChartTooltip formatter={(v) => `${v}%`} />} />
-          <Line type="monotone" dataKey="strong" name="Strong value realization" stroke="#16a34a" strokeWidth={2.5} dot={{ fill: "#16a34a", r: 4, strokeWidth: 0 }} isAnimationActive={animate} animationDuration={1100} />
-          <Line type="monotone" dataKey="delayed" name="Delayed activation" stroke="#f59e0b" strokeWidth={2.5} dot={{ fill: "#f59e0b", r: 4, strokeWidth: 0 }} isAnimationActive={animate} animationDuration={1300} />
-          <Line type="monotone" dataKey="poor" name="Product-market fit issue" stroke="#dc2626" strokeWidth={2.5} dot={{ fill: "#dc2626", r: 4, strokeWidth: 0 }} isAnimationActive={animate} animationDuration={1500} />
+      <ResponsiveContainer width="100%" height={260}>
+        <ComposedChart data={ENGAGEMENT_DECLINE} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+          <CartesianGrid stroke="rgba(0,0,0,0.06)" vertical={false} />
+          <XAxis dataKey="week" tick={{ fontSize: 12, fill: "#a3a3a3" }} axisLine={false} tickLine={false} />
+          <YAxis tick={{ fontSize: 12, fill: "#a3a3a3" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}`} width={36} />
+          <Tooltip
+            content={({ active, payload, label }) =>
+              active && payload?.length ? (
+                <div className={CHART_TOOLTIP_STYLE}>
+                  <p className="font-semibold text-neutral-900">{label}</p>
+                  <p className="text-neutral-500">Activity index: {payload[0].value}</p>
+                </div>
+              ) : null
+            }
+          />
+          <Bar dataKey="activity" fill="#171717" radius={[3, 3, 0, 0]} maxBarSize={40} isAnimationActive={animate} animationDuration={800} />
         </ComposedChart>
       </ResponsiveContainer>
-      <div className="flex flex-wrap justify-center gap-5 mt-3">
-        {[
-          { color: "#16a34a", label: "Strong value realization" },
-          { color: "#f59e0b", label: "Delayed activation" },
-          { color: "#dc2626", label: "Product-market fit issue" },
-        ].map((item, i) => (
-          <div key={i} className="flex items-center gap-2 text-xs text-grey-500 font-normal">
-            <span style={{ display: "inline-block", width: 20, height: 2.5, background: item.color, borderRadius: 1 }} />
-            {item.label}
-          </div>
-        ))}
-      </div>
-    </div>
+    </ChartFrame>
   );
 }
 
-/* ─── CASCADE CHART ──────────────────────────────────────────── */
-function CascadeChart({ animate }) {
+/* ─── CHART: segment-level churn (Looking at averages) ──────────
+   Horizontal bars — the blended rate next to each segment so the
+   "averages hide problems" claim has a number to point at.
+------------------------------------------------------------------ */
+function SegmentChurnChart({ animate }) {
+  const isMobile = useIsMobile();
   return (
-    <div
-      className="border border-grey-200 rounded p-6 bg-white/50 my-7"
-      style={{
-        opacity: animate ? 1 : 0,
-        transform: animate ? "translateY(0)" : "translateY(20px)",
-        transition: "opacity 0.7s ease 0.15s, transform 0.7s ease 0.15s",
-      }}
-    >
-      <p className="text-[10px] font-semibold tracking-widest uppercase text-center text-grey-400 mb-5">
-        Where Customers Actually Drop Off · The Churn Cascade
-      </p>
-      <ResponsiveContainer width="100%" height={280}>
-        <BarChart data={CASCADE_DATA} layout="vertical" margin={{ top: 5, right: 60, left: 10, bottom: 10 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" horizontal={false} />
-          <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={v => `${v}%`} />
-          <YAxis type="category" dataKey="stage" width={120} tick={{ fontSize: 12, fill: "#1c1917", fontWeight: 600 }} axisLine={false} tickLine={false} />
-          <Tooltip content={<ChartTooltip formatter={(v) => `${v}% remaining`} />} />
-          <Bar dataKey="remaining" name="Customers Remaining" radius={[0, 3, 3, 0]} maxBarSize={32} isAnimationActive={animate} animationDuration={900} animationEasing="ease-out">
-            {CASCADE_DATA.map((entry, i) => <Cell key={i} fill={entry.color} fillOpacity={0.85} />)}
-            <LabelList dataKey="remaining" position="right" formatter={v => `${v}%`} style={{ fontSize: 12, fill: "#555", fontWeight: 700 }} />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
-/* ─── CHURN DRIVERS CHART ────────────────────────────────────── */
-function ChurnDriversChart({ animate }) {
-  return (
-    <div
-      className="border border-grey-200 rounded p-6 bg-white/50 my-7"
-      style={{
-        opacity: animate ? 1 : 0,
-        transform: animate ? "translateY(0)" : "translateY(20px)",
-        transition: "opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s",
-      }}
-    >
-      <p className="text-[10px] font-semibold tracking-widest uppercase text-center text-grey-400 mb-5">
-        Top Churn Drivers · Reported Concern Level
-      </p>
-      <ResponsiveContainer width="100%" height={240}>
-        <BarChart data={CHURN_DRIVERS} layout="vertical" margin={{ top: 5, right: 60, left: 10, bottom: 20 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" horizontal={false} />
-          <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: "#888" }} axisLine={false} tickLine={false} label={{ value: "Impact Score (%)", position: "insideBottom", offset: -10, fontSize: 11, fill: "#999" }} />
-          <YAxis type="category" dataKey="name" width={175} tick={{ fontSize: 12, fill: "#1c1917", fontWeight: 600 }} axisLine={false} tickLine={false} />
-          <Tooltip content={<ChartTooltip formatter={(v) => `${v}%`} />} />
-          <Bar dataKey="value" name="Impact Score" radius={[0, 3, 3, 0]} maxBarSize={34} isAnimationActive={animate} animationDuration={900} animationEasing="ease-out">
-            {CHURN_DRIVERS.map((entry, i) => <Cell key={i} fill={entry.color} fillOpacity={0.85} />)}
-            <LabelList dataKey="value" position="right" formatter={v => `${v}%`} style={{ fontSize: 12, fill: "#555", fontWeight: 700 }} />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
-/* ─── ANIMATED RULE ──────────────────────────────────────────── */
-function AnimatedRule() {
-  const [ref, visible] = useInView(0.5);
-  return (
-    <div
-      ref={ref}
-      className="mt-10 mb-10 h-px bg-grey-900"
-      style={{
-        opacity: visible ? 0.1 : 0,
-        transform: visible ? "scaleX(1)" : "scaleX(0)",
-        transformOrigin: "left",
-        transition: "opacity 0.6s ease, transform 0.8s cubic-bezier(0.4,0,0.2,1)",
-      }}
-    />
-  );
-}
-
-/* ─── STATS BAR ──────────────────────────────────────────────── */
-function StatsBar() {
-  return (
-    <FadeUp delay={0.15}>
-      <div className="grid grid-cols-3 border border-grey-200 rounded overflow-hidden mb-12">
-        {STATS.map((s, i) => (
-          <div
-            key={i}
-            className={`bg-white/60 px-6 py-7 flex flex-col gap-2 items-center text-center ${i < 2 ? "border-r border-grey-200" : ""}`}
-          >
-            <div className="text-4xl font-bold tracking-tight text-grey-900 leading-none">{s.value}</div>
-            <span className="text-[9px] font-semibold tracking-[0.18em] uppercase text-grey-400 leading-tight">{s.label}</span>
-            <ExtLink href={s.href} variant="pill">{s.src}</ExtLink>
-          </div>
-        ))}
-      </div>
-    </FadeUp>
-  );
-}
-
-/* ─── SUBSECTION CARDS ───────────────────────────────────────── */
-function SubsectionCards({ items }) {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
-      {items.map((sub, i) => (
-        <FadeUp key={i} delay={i * 0.08}>
-          <div className="border border-grey-200 rounded p-5 bg-white/50 h-full hover:-translate-y-0.5 hover:shadow-lg hover:border-grey-300 transition-all duration-300">
-            <p className="text-[15px] font-semibold text-grey-900 mb-2.5 leading-snug">{sub.title}</p>
-            <p className="text-sm leading-relaxed text-grey-500 font-normal">{sub.body}</p>
-          </div>
-        </FadeUp>
-      ))}
-    </div>
-  );
-}
-
-/* ─── SECTION BLOCK ──────────────────────────────────────────── */
-function SectionBlock({ section }) {
-  const [ref, chartVisible] = useInView(0.08);
-
-  return (
-    <FadeUp delay={0.04}>
-      <div id={section.id} className="scroll-mt-24 mb-0" ref={ref}>
-        {/* Label pill */}
-        <div className="mb-3.5">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.12em] uppercase text-grey-500 border border-grey-200 rounded-full px-3 py-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-pink-600 animate-pulse" />
-            {section.label}
-          </span>
-        </div>
-
-        {/* Heading */}
-        <h2 className="text-2xl md:text-3xl font-bold text-grey-900 mb-5 leading-tight tracking-tight">
-          {section.heading}
-        </h2>
-
-        {/* Retention chart — onboarding section */}
-        {section.id === "onboarding" && <RetentionCurveChart animate={chartVisible} />}
-
-        {/* Body */}
-        {section.bodyParts
-          ? <RichBody parts={section.bodyParts} />
-          : section.body && (
-            <p className="text-base leading-relaxed text-grey-600 font-normal mb-5">{section.body}</p>
-          )
-        }
-
-        {/* Callout note */}
-        {section.note && (
-          <div className="border-l-[3px] border-pink-600 pl-5 py-4 bg-pink-50 rounded-r my-6">
-            <p className="text-sm leading-relaxed text-grey-700 font-normal">
-              {section.note}
-              {section.noteLink && (
-                <> — <ExtLink href={section.noteLink.href}>{section.noteLink.text}</ExtLink></>
-              )}
-            </p>
-          </div>
-        )}
-
-        {/* Cascade chart — activation section */}
-        {section.id === "activation" && <CascadeChart animate={chartVisible} />}
-
-        {/* Churn drivers chart — proactive section */}
-        {section.id === "proactive" && <ChurnDriversChart animate={chartVisible} />}
-
-        {/* Source pills */}
-        {section.links && section.links.length > 0 && (
-          <div className="flex flex-wrap gap-2.5 my-4">
-            {section.links.map((l, i) => (
-              <ExtLink key={i} href={l.href} variant="pill">{l.text}</ExtLink>
+    <ChartFrame kicker="Churn rate by customer segment" caption="A blended average can mask how differently segments actually behave (illustrative).">
+      <ResponsiveContainer width="100%" height={220}>
+        <BarChart
+          data={SEGMENT_CHURN}
+          layout="vertical"
+          margin={{ top: 0, right: isMobile ? 16 : 30, left: 8, bottom: 0 }}
+          barCategoryGap={14}
+        >
+          <XAxis type="number" hide domain={[0, 25]} />
+          <YAxis
+            dataKey="segment"
+            type="category"
+            tick={{ fontSize: 13, fill: "#525252" }}
+            axisLine={false}
+            tickLine={false}
+            width={isMobile ? 96 : 118}
+          />
+          <Tooltip
+            cursor={{ fill: "rgba(0,0,0,0.03)" }}
+            content={({ active, payload }) =>
+              active && payload?.length ? (
+                <div className={CHART_TOOLTIP_STYLE}>
+                  <p className="font-semibold text-neutral-900">{payload[0].payload.segment}</p>
+                  <p className="text-neutral-500">{payload[0].value}% churn</p>
+                </div>
+              ) : null
+            }
+          />
+          <Bar dataKey="rate" radius={[0, 4, 4, 0]} maxBarSize={22} isAnimationActive={animate} animationDuration={700}>
+            {SEGMENT_CHURN.map((entry) => (
+              <Cell key={entry.segment} fill={entry.segment.startsWith("Overall") ? "#171717" : "#d4d4d4"} />
             ))}
-          </div>
-        )}
-
-        {/* Subsection cards */}
-        {section.subsections && <SubsectionCards items={section.subsections} />}
-
-        <AnimatedRule />
-      </div>
-    </FadeUp>
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </ChartFrame>
   );
 }
 
-/* ─── HERO ───────────────────────────────────────────────────── */
+/* ─── CHART: fast vs slow activation cohorts ─────────────────────
+   Paired bars per metric so the "reach the aha moment sooner"
+   claim in the surrounding text has a number to point at.
+------------------------------------------------------------------ */
+function ActivationComparisonChart({ animate }) {
+  return (
+    <ChartFrame kicker="Fast vs. slow activation cohorts" caption="Illustrative outcomes based on time to a customer's first meaningful success.">
+      <ResponsiveContainer width="100%" height={230}>
+        <BarChart data={ACTIVATION_COMPARISON} margin={{ top: 10, right: 10, left: -10, bottom: 0 }} barGap={4} barCategoryGap={28}>
+          <CartesianGrid stroke="rgba(0,0,0,0.06)" vertical={false} />
+          <XAxis dataKey="metric" tick={{ fontSize: 12, fill: "#a3a3a3" }} axisLine={false} tickLine={false} />
+          <YAxis tick={{ fontSize: 12, fill: "#a3a3a3" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} width={40} />
+          <Tooltip
+            cursor={{ fill: "rgba(0,0,0,0.03)" }}
+            content={({ active, payload, label }) =>
+              active && payload?.length ? (
+                <div className={CHART_TOOLTIP_STYLE}>
+                  <p className="font-semibold text-neutral-900 mb-1">{label}</p>
+                  <p className="text-neutral-500">Slow to activate: {payload.find(p => p.dataKey === "slow")?.value}%</p>
+                  <p className="text-neutral-900">Fast to activate: {payload.find(p => p.dataKey === "fast")?.value}%</p>
+                </div>
+              ) : null
+            }
+          />
+          <Bar dataKey="slow" fill="#d4d4d4" radius={[3, 3, 0, 0]} maxBarSize={26} isAnimationActive={animate} animationDuration={700} name="Slow to activate" />
+          <Bar dataKey="fast" fill="#171717" radius={[3, 3, 0, 0]} maxBarSize={26} isAnimationActive={animate} animationDuration={700} name="Fast to activate" />
+        </BarChart>
+      </ResponsiveContainer>
+      <div className="flex items-center gap-5 mt-1">
+        <span className="flex items-center gap-1.5 text-[12px] text-neutral-500">
+          <span className="w-2.5 h-2.5 rounded-sm bg-[#d4d4d4]" /> Slow to activate
+        </span>
+        <span className="flex items-center gap-1.5 text-[12px] text-neutral-500">
+          <span className="w-2.5 h-2.5 rounded-sm bg-[#171717]" /> Fast to activate
+        </span>
+      </div>
+    </ChartFrame>
+  );
+}
+
+/* ─── CHART: pricing friction ─────────────────────────────────────
+   Same horizontal-bar language as the segment chart so the two
+   "ranked list" moments in the article feel like one system.
+------------------------------------------------------------------ */
+function PricingFrictionChart({ animate }) {
+  const isMobile = useIsMobile();
+  return (
+    <ChartFrame kicker="Reported causes of pricing distrust" caption="Relative weight of common pricing complaints (illustrative).">
+      <ResponsiveContainer width="100%" height={200}>
+        <BarChart
+          data={PRICING_FRICTION}
+          layout="vertical"
+          margin={{ top: 0, right: isMobile ? 12 : 30, left: 8, bottom: 0 }}
+          barCategoryGap={16}
+        >
+          <XAxis type="number" hide domain={[0, 100]} />
+          <YAxis
+            dataKey="issue"
+            type="category"
+            tick={{ fontSize: isMobile ? 11.5 : 13, fill: "#525252" }}
+            axisLine={false}
+            tickLine={false}
+            width={isMobile ? 116 : 150}
+          />
+          <Tooltip
+            cursor={{ fill: "rgba(0,0,0,0.03)" }}
+            content={({ active, payload }) =>
+              active && payload?.length ? (
+                <div className={CHART_TOOLTIP_STYLE}>
+                  <p className="font-semibold text-neutral-900">{payload[0].payload.issue}</p>
+                  <p className="text-neutral-500">{payload[0].value}/100 relative weight</p>
+                </div>
+              ) : null
+            }
+          />
+          <Bar dataKey="weight" fill="#171717" radius={[0, 4, 4, 0]} maxBarSize={20} isAnimationActive={animate} animationDuration={700} />
+        </BarChart>
+      </ResponsiveContainer>
+    </ChartFrame>
+  );
+}
+
+/* ─── CHART: proactive vs reactive support shift ─────────────────
+   A soft area chart — the gentlest visual in the set, matching the
+   "don't wait for complaints" section's calmer, forward-looking tone.
+------------------------------------------------------------------ */
+function ProactiveShiftChart({ animate }) {
+  return (
+    <ChartFrame kicker="Share of at-risk accounts caught early" caption="Illustrative trend as teams shift from reacting to complaints to watching for signals.">
+      <ResponsiveContainer width="100%" height={220}>
+        <AreaChart data={PROACTIVE_SHIFT} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+          <defs>
+            <linearGradient id="proactiveFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#171717" stopOpacity={0.18} />
+              <stop offset="100%" stopColor="#171717" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid stroke="rgba(0,0,0,0.06)" vertical={false} />
+          <XAxis dataKey="quarter" tick={{ fontSize: 12, fill: "#a3a3a3" }} axisLine={false} tickLine={false} />
+          <YAxis tick={{ fontSize: 12, fill: "#a3a3a3" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} width={40} />
+          <Tooltip
+            content={({ active, payload, label }) =>
+              active && payload?.length ? (
+                <div className={CHART_TOOLTIP_STYLE}>
+                  <p className="font-semibold text-neutral-900">{label}</p>
+                  <p className="text-neutral-500">{payload[0].value}% caught proactively</p>
+                </div>
+              ) : null
+            }
+          />
+          <Area type="monotone" dataKey="proactive" stroke="#171717" strokeWidth={2} fill="url(#proactiveFill)" isAnimationActive={animate} animationDuration={900} />
+        </AreaChart>
+      </ResponsiveContainer>
+    </ChartFrame>
+  );
+}
+
+/* ─── HERO ───────────────────────────────────────────────────────
+   min-h-screen, content-only, background transparent. The actual
+   rotated image + scrim now lives in HeroBackdrop below, which is
+   sticky-positioned behind both this section and VideoRevealScene
+   so the image visually persists across the scroll from one into
+   the other instead of scrolling away with Hero alone.
+------------------------------------------------------------------ */
 function Hero() {
   return (
-    <div className="min-h-screen flex flex-col py-12">
-      {/* Back button */}
-      <FadeUp delay={0}>
-        <div className="flex items-center gap-4 mt-16 mb-0">
-          <a
-            href="/blogs"
-            className="inline-flex border px-4 py-2 border-grey-300 rounded-full items-center gap-2 text-grey-500 hover:text-grey-700 no-underline text-[13px] font-normal transition-colors duration-200"
-          >
-            <ArrowLeft size={15} />
-            Back
-          </a>
-        </div>
-      </FadeUp>
-
-      {/* Hero grid */}
-      <div className="flex-1 flex flex-col justify-center py-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-          <FadeUp delay={0.1}>
-            <div>
-              <div className="flex items-center gap-2.5 mb-6">
-                <span className="w-1.5 h-1.5 rounded-full bg-pink-600 inline-block" />
-                <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-grey-400">
-                  Deep Dive — {META.date}
-                </span>
-              </div>
-
-              <h1 className="text-4xl md:text-5xl font-bold text-grey-900 leading-[1.1] mb-6 tracking-tight">
-                Stop the Bleed:<br />
-                <em className="font-bold text-pink-700 not-italic">Diagnosing SaaS Churn</em>
-              </h1>
-
-              <p className="text-base leading-relaxed text-grey-500 font-normal mb-8 max-w-md">
-                {HERO_INTRO}
-              </p>
-
-              <div className="flex items-center gap-4">
-                <span className="text-[10px] font-semibold tracking-[0.15em] text-grey-400 uppercase">{META.read}</span>
-                <span className="w-px h-3.5 bg-grey-200" />
-                <span className="text-[10px] font-semibold tracking-[0.15em] text-grey-400 uppercase">10 Data Sources</span>
-              </div>
-            </div>
-          </FadeUp>
-
-          <FadeUp delay={0.2}>
-            <div className="relative">
-              <div className="absolute inset-[-8px] border border-grey-200 rounded-md pointer-events-none z-0" />
-              <video
-                className="w-full rounded relative z-10 block"
-                autoPlay muted loop playsInline controls preload="auto"
-              >
-                <source src={churnVideo} type="video/mp4" />
-              </video>
-              <div className="absolute top-[-12px] right-[-12px] w-6 h-6 border-t-2 border-r-2 border-pink-600 z-20" />
-              <div className="absolute bottom-[-12px] left-[-12px] w-6 h-6 border-b-2 border-l-2 border-pink-600 z-20" />
-            </div>
-          </FadeUp>
-        </div>
-      </div>
-
-      <StatsBar />
-
-      {/* Scroll indicator */}
-      <div className="flex flex-col items-center gap-2 pb-8 opacity-40">
-        <span className="text-[9px] font-semibold tracking-[0.25em] uppercase text-grey-900">Scroll</span>
-        <div className="relative w-px h-9 bg-grey-200 overflow-hidden rounded-sm">
-          <div
-            className="absolute top-0 left-0 w-full h-[40%] bg-grey-900 opacity-40 rounded-sm"
-            style={{ animation: "scrollDrop 1.9s ease-in-out infinite" }}
-          />
-        </div>
+    <div className="relative min-h-screen w-full flex items-center justify-center">
+      <div className="relative z-10 max-w-[860px] px-6 text-center flex flex-col items-center">
+        <FadeUp delay={0.05}>
+          <h1 className="text-[44px] md:text-[76px] font-semibold tracking-tight leading-[1.05] text-white mb-6">
+            Why Customers Leave
+          </h1>
+          <p className="text-[18px] md:text-[22px] leading-relaxed text-white/80 mb-8 max-w-[560px] mx-auto">
+            {DEK}
+          </p>
+          <div className="flex items-center justify-center gap-3 text-[13px] text-white/60">
+            <span>{META.read}</span>
+            <span>·</span>
+            <span>{META.category}</span>
+          </div>
+        </FadeUp>
       </div>
     </div>
   );
 }
 
-/* ─── SIDEBAR TOC ────────────────────────────────────────────── */
+/* ─── HERO BACKDROP (sticky across Hero + VideoRevealScene) ──────
+   Same rotated, oversized image and dark scrim that used to live
+   inside Hero — now pulled out into its own layer, sticky within
+   a wrapper that spans exactly Hero's height plus VideoRevealScene's
+   height. It sticks to the top of the viewport as the person scrolls
+   through both sections, then releases naturally once the wrapper's
+   bottom edge passes, right as the article begins. A second, darker
+   scrim (deepenRef) fades in during the video-reveal scroll so the
+   backdrop image dims and the growing video frame reads as the
+   focal point, per the "dimmed, video is the focus" direction.
+------------------------------------------------------------------ */
+function HeroBackdrop({ deepenRef }) {
+  return (
+    <div className="sticky top-0 h-screen w-full overflow-hidden -z-10">
+      {/* Background Image */}
+      <img
+        src={HERO_BG}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-center scale-105"
+      />
+
+      {/* Base Dark Overlay */}
+      <div className="absolute inset-0 bg-black/60" />
+
+      {/* GSAP Overlay */}
+      <div
+        ref={deepenRef}
+        className="absolute inset-0 bg-black opacity-0"
+      />
+    </div>
+  );
+}
+
+/* ─── VIDEO REVEAL SCENE ─────────────────────────────────────────
+   Video opens as a small, rounded frame and grows — pinned to the
+   viewport — until it fills the screen edge to edge. A caption
+   fades out as it grows; a closing line fades in once it's full
+   bleed. Scroll then releases into the article below. Native
+   controls are on throughout so the person can pause/seek/mute
+   at any point in the scroll animation.
+
+   Takes deepenRef from the parent page: a ref to the darkening
+   scrim sitting on HeroBackdrop, one level below in the DOM. This
+   component's own background is transparent so that backdrop shows
+   through; deepenRef gets folded into the same GSAP timeline as
+   the internal overlayRef so the backdrop image dims in step with
+   the video frame growing, keeping the video the visual focus.
+------------------------------------------------------------------ */
+function VideoRevealScene({ deepenRef }) {
+  const sceneRef = useRef(null);
+  const frameRef = useRef(null);
+  const captionRef = useRef(null);
+  const closingRef = useRef(null);
+  const overlayRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      // Prevents inline-style bleed if someone resizes their browser
+      // across the 768px breakpoint mid-session — without this, GSAP
+      // may leave the previous breakpoint's inline width/height/radius
+      // on frameRef instead of fully reverting when matchMedia swaps
+      // to the other block. Documented gotcha for matchMedia + pin.
+      ScrollTrigger.saveStyles(frameRef.current);
+
+      const mm = gsap.matchMedia();
+
+      // Desktop / tablet: frame starts as a wide, landscape-ish card.
+      mm.add("(min-width: 768px)", () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sceneRef.current,
+            start: "top top",
+            end: "+=140%",
+            scrub: 0.7,
+            pin: true,
+            anticipatePin: 1,
+          },
+        });
+
+        tl.fromTo(
+          frameRef.current,
+          { width: "44vw", height: "38vh", borderRadius: 22 },
+          { width: "100vw", height: "100vh", borderRadius: 0, ease: "none" },
+          0
+        )
+          .fromTo(captionRef.current, { opacity: 1, y: 0 }, { opacity: 0, y: -12, ease: "none" }, 0)
+          .fromTo(overlayRef.current, { opacity: 0 }, { opacity: 0.35, ease: "none" }, 0.55)
+          .fromTo(closingRef.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, ease: "none" }, 0.7);
+
+        if (deepenRef?.current) {
+          tl.fromTo(deepenRef.current, { opacity: 0 }, { opacity: 0.5, ease: "none" }, 0);
+        }
+      });
+
+      // Mobile: viewport is taller than wide, so 44vw/38vh (tuned for
+      // desktop) would start as an odd narrow sliver. Start wider
+      // relative to the frame's own height instead — a small rounded
+      // card near the top of the screen — so the grow-to-full-bleed
+      // motion reads the same way it does on desktop.
+      mm.add("(max-width: 767px)", () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sceneRef.current,
+            start: "top top",
+            end: "+=140%",
+            scrub: 0.7,
+            pin: true,
+            anticipatePin: 1,
+          },
+        });
+
+        tl.fromTo(
+          frameRef.current,
+          { width: "78vw", height: "26vh", borderRadius: 18 },
+          { width: "100vw", height: "100vh", borderRadius: 0, ease: "none" },
+          0
+        )
+          .fromTo(captionRef.current, { opacity: 1, y: 0 }, { opacity: 0, y: -12, ease: "none" }, 0)
+          .fromTo(overlayRef.current, { opacity: 0 }, { opacity: 0.35, ease: "none" }, 0.55)
+          .fromTo(closingRef.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, ease: "none" }, 0.7);
+
+        if (deepenRef?.current) {
+          tl.fromTo(deepenRef.current, { opacity: 0 }, { opacity: 0.5, ease: "none" }, 0);
+        }
+      });
+
+      return () => mm.revert();
+    }, sceneRef);
+
+    return () => ctx.revert();
+  }, [deepenRef]);
+
+  return (
+    <section ref={sceneRef} className="relative h-screen w-full overflow-hidden">
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div ref={frameRef} className="relative overflow-hidden shadow-2xl">
+          <video
+            className="w-full h-full object-cover block"
+            muted
+            loop
+            playsInline
+            controls
+            preload="auto"
+          >
+            <source src={cpaasVideo} type="video/mp4" />
+          </video>
+          <div ref={overlayRef} className="absolute inset-0 bg-black opacity-0 pointer-events-none" />
+          <p
+            ref={closingRef}
+            className="absolute bottom-16 left-1/2 -translate-x-1/2 text-white text-[20px] md:text-[28px] font-medium tracking-tight text-center px-6 opacity-0 pointer-events-none"
+          >
+            Every signal is a chance to keep them.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── TOC (simple) ───────────────────────────────────────────── */
 function Sidebar({ active, scrollTo }) {
   return (
     <aside className="hidden lg:block w-40 flex-shrink-0">
-      <div className="sticky top-24">
-        <p className="text-[9px] font-semibold tracking-[0.22em] uppercase text-grey-400 mb-5 pl-2.5">Contents</p>
-        {SECTIONS.map((s, i) => (
-          <button
-            key={s.id}
-            onClick={() => scrollTo(s.id)}
-            className={`w-full text-left flex items-center gap-2 text-[11px] px-2.5 py-1.5 rounded transition-all duration-150 ${active === i ? "text-grey-900 font-bold" : "text-grey-300 font-normal hover:text-grey-500 hover:bg-grey-100"}`}
-          >
-            <span
-              className="flex-shrink-0 w-0.5 rounded-sm transition-all duration-200"
-              style={{
-                height: active === i ? 20 : 12,
-                background: active === i ? "#1d4ed8" : "#e7e5e4",
-              }}
-            />
-            {s.label}
-          </button>
-        ))}
+      <div className="sticky top-20">
+        <p className="text-[11px] font-medium tracking-widest uppercase text-neutral-400 mb-4">Contents</p>
+        <nav className="flex flex-col gap-2.5">
+          {TOC.map((s, i) => (
+            <button
+              key={s.id}
+              onClick={() => scrollTo(s.id)}
+              className={`text-left text-[13px] transition-colors ${
+                active === i ? "text-neutral-900 font-medium" : "text-neutral-400 hover:text-neutral-600"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </nav>
       </div>
     </aside>
   );
 }
 
-/* ─── SOURCES SECTION ────────────────────────────────────────── */
+/* ─── ARTICLE ────────────────────────────────────────────────── */
+function Article() {
+  const [declineRef, declineVisible] = useInView(0.1);
+  const [segmentRef, segmentVisible] = useInView(0.1);
+  const [activationRef, activationVisible] = useInView(0.1);
+  const [pricingRef, pricingVisible] = useInView(0.1);
+  const [proactiveRef, proactiveVisible] = useInView(0.1);
 
+  return (
+    <>
+      <FadeUp>
+        <P>Losing customers is part of every business.</P>
+        <P>But in SaaS, customers rarely leave overnight.</P>
+        <P>They slowly stop logging in. They use fewer features. They invite fewer teammates.</P>
+        <P>Eventually, they don't renew.</P>
+        <P>By the time a company notices, the customer has usually made up their mind.</P>
+        <P>The good news? Most churn starts much earlier, which means it can often be prevented.</P>
+      </FadeUp>
+
+      <H2 id="early-signals">Churn starts long before renewal</H2>
+      <FadeUp>
+        <P>Many businesses think churn happens when a customer cancels their subscription.</P>
+        <P>That's only when it becomes visible.</P>
+        <P>The real decision often happens weeks or even months before that.</P>
+      </FadeUp>
+
+      <Callout>
+        Imagine someone who used to log in every day. Now they log in once a week. Support requests stop. No one new joins their workspace. Activity slowly fades. These are often the first signs that a customer is losing interest.
+      </Callout>
+
+      <div ref={declineRef}>
+        <EngagementDeclineChart animate={declineVisible} />
+      </div>
+
+      <FadeUp>
+        <P>Instead of waiting for renewal, companies should watch for these early signals.</P>
+      </FadeUp>
+
+      <H2 id="first-90-days">The first 90 days matter the most</H2>
+      <FadeUp>
+        <P>The beginning of the customer journey is where trust is built.</P>
+        <P>If someone signs up but struggles to get started, there's a good chance they won't stay for long.</P>
+        <P>Think about buying a new piece of software. If everything works smoothly, you quickly see its value. But if setup is confusing, important features are hard to find, or integrations don't work, frustration builds almost immediately.</P>
+        <P>Many companies lose customers not because the product is bad, but because the first experience isn't good enough.</P>
+      </FadeUp>
+
+      <H2 id="onboarding">One onboarding doesn't fit everyone</H2>
+      <FadeUp>
+        <P>Not every customer has the same goal.</P>
+        <P>A developer wants API documentation. A finance team wants security and compliance information. An operations team may care more about integrations.</P>
+        <P>Sending everyone through the same onboarding journey usually creates unnecessary friction.</P>
+        <P>The better approach is simple. Show people what matters most to them first.</P>
+      </FadeUp>
+
+      <H2 id="activation">Activation is more than logging in</H2>
+      <FadeUp>
+        <P>Many companies celebrate signups. Some celebrate first logins. Neither tells you whether someone actually found value.</P>
+        <P>Real activation happens when a customer experiences their first meaningful success.</P>
+      </FadeUp>
+
+      <Callout>
+        For a project management tool, that might be creating and completing a project. For a CRM, it could be closing the first deal. For a communication platform, it might be sending the first successful message. Every product has its own "aha" moment.
+      </Callout>
+
+      <div ref={activationRef}>
+        <ActivationComparisonChart animate={activationVisible} />
+      </div>
+
+      <FadeUp>
+        <P>The sooner customers reach it, the more likely they are to stay.</P>
+      </FadeUp>
+
+      <H2 id="segments">Looking at averages can hide problems</H2>
+      <FadeUp>
+        <P>Imagine your company has an 8% churn rate. That sounds healthy.</P>
+        <P>But what if enterprise customers have only 3% churn, while small businesses have 22%?</P>
+        <P>The average hides what's really happening.</P>
+      </FadeUp>
+
+      <div ref={segmentRef}>
+        <SegmentChurnChart animate={segmentVisible} />
+      </div>
+
+      <FadeUp>
+        <P>Different customer groups behave differently. That's why successful SaaS companies don't just measure overall churn.</P>
+        <P>They compare different customer segments, industries, company sizes, and use cases. The details often tell a much more useful story.</P>
+      </FadeUp>
+
+      <H2 id="pricing">Pricing can push customers away</H2>
+      <FadeUp>
+        <P>People don't usually leave because software is expensive. They leave because the pricing feels confusing or unfair.</P>
+        <P>Unexpected charges. Hidden limits. Seat upgrades they didn't expect. Usage bills that suddenly jump. None of these create trust.</P>
+      </FadeUp>
+
+      <div ref={pricingRef}>
+        <PricingFrictionChart animate={pricingVisible} />
+      </div>
+
+      <Quote>Surprises belong in birthdays—not invoices.</Quote>
+
+      <FadeUp>
+        <P>Good pricing is easy to understand. Customers should always know what they're paying for and why.</P>
+      </FadeUp>
+
+      <H2 id="proactive">Don't wait until customers are unhappy</H2>
+      <FadeUp>
+        <P>Many customer success teams only step in when someone raises a complaint. By then, it's often too late.</P>
+        <P>The best companies reach out much earlier.</P>
+        <P>Maybe product usage suddenly drops. Maybe support tickets increase. Maybe key team members stop logging in. Each signal tells part of the story.</P>
+      </FadeUp>
+
+      <div ref={proactiveRef}>
+        <ProactiveShiftChart animate={proactiveVisible} />
+      </div>
+
+      <FadeUp>
+        <P>When these signals are combined, businesses can identify customers who may need help before they start thinking about leaving.</P>
+      </FadeUp>
+
+      <H2 id="data">Better data leads to better decisions</H2>
+      <FadeUp>
+        <P>You can't fix problems you can't see.</P>
+        <P>If product events aren't tracked correctly, dashboards disagree with each other, or customer activity is missing, it's impossible to understand why people leave.</P>
+        <P>Sometimes churn isn't even caused by the product. A failed payment. An expired credit card. A delayed procurement process. These small operational issues can cost companies customers just as easily as poor software.</P>
+        <P>Good data helps separate real product problems from simple operational mistakes.</P>
+      </FadeUp>
+
+      <H2 id="conclusion">Final thoughts</H2>
+      <FadeUp>
+        <P>Every customer leaves for a reason.</P>
+        <P>Sometimes it's the product. Sometimes it's pricing. Sometimes it's onboarding. And sometimes it's something as simple as a failed payment.</P>
+        <P>The important part is recognizing the signs early.</P>
+        <P>The companies with the best retention don't wait for renewal day to understand their customers. They pay attention from day one.</P>
+      </FadeUp>
+
+      <Quote>Because preventing churn is almost always easier than winning a customer back.</Quote>
+    </>
+  );
+}
 
 /* ─── PAGE ───────────────────────────────────────────────────── */
 export default function ChurnBlog() {
   const [active, setActive] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const progress = useReadingProgress();
+  // Shared with HeroBackdrop's darkening scrim and animated by
+  // VideoRevealScene's GSAP timeline — see HeroBackdrop and
+  // VideoRevealScene above for how this ties the two sections
+  // together into one sticky-background scroll sequence.
+  const deepenScrimRef = useRef(null);
 
   const nav = useMemo(() => [
     { label: "Gap", href: "/#problem" },
@@ -676,7 +779,7 @@ export default function ChurnBlog() {
 
   useEffect(() => {
     const handler = () => {
-      SECTIONS.forEach((s, i) => {
+      TOC.forEach((s, i) => {
         const el = document.getElementById(s.id);
         if (!el) return;
         const rect = el.getBoundingClientRect();
@@ -684,54 +787,52 @@ export default function ChurnBlog() {
       });
     };
     window.addEventListener("scroll", handler, { passive: true });
+    handler();
     return () => window.removeEventListener("scroll", handler);
+  }, []);
+
+  // Recalculate pin/scrub math after layout settles (fonts, video metadata, etc.)
+  useEffect(() => {
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener("load", refresh);
+    const t = setTimeout(refresh, 300);
+    return () => {
+      window.removeEventListener("load", refresh);
+      clearTimeout(t);
+    };
   }, []);
 
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
     <>
-      <style>{`
-        @keyframes scrollDrop {
-          0%   { transform: translateY(-100%); opacity: 0; }
-          20%  { opacity: 1; }
-          80%  { opacity: 1; }
-          100% { transform: translateY(280%); opacity: 0; }
-        }
-      `}</style>
+      <div className="fixed top-0 left-0 h-[2px] bg-neutral-900 z-[9999] transition-all duration-100" style={{ width: `${progress}%` }} />
 
-      {/* Reading progress bar */}
-      <div
-        className="fixed top-0 left-0 h-0.5 bg-pink-600 z-[9999] transition-all duration-100"
-        style={{ width: `${progress}%` }}
-      />
+      <BackButton />
 
-      <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} nav={nav} />
 
-      <div className="bg-[#F7F5F2] min-h-screen text-grey-900">
-        <div className="max-w-[1200px] mx-auto px-6">
+      <div className="bg-[#F7F5F2] min-h-screen text-neutral-900">
+        {/* Hero + VideoRevealScene share one sticky background: the
+            rotated hero image stays in place (via HeroBackdrop's
+            `sticky top-0`) through the entire scroll across both
+            sections, releasing naturally once this wrapper's bottom
+            edge — i.e. the end of VideoRevealScene — passes and the
+            article's own light background takes over. */}
+        <div className="relative z-0">
+          <HeroBackdrop deepenRef={deepenScrimRef} />
+          <div className="relative z-10 -mt-[100vh]">
+            <Hero />
+            <VideoRevealScene deepenRef={deepenScrimRef} />
+          </div>
+        </div>
 
-          <Hero />
-
-          {/* Section header bar */}
-          <FadeUp>
-            <div className="flex items-center justify-between pb-3 mb-10 border-b-2 border-grey-900">
-              <span className="text-[11px] font-bold tracking-[0.14em] uppercase text-grey-900">Deep Dive</span>
-              <span className="text-[10px] font-semibold tracking-[0.12em] uppercase text-grey-400">{META.read}</span>
-            </div>
-          </FadeUp>
-
-          {/* Two-column layout */}
-          <div className="flex gap-12">
+        <div className="max-w-[1120px] mx-auto px-6">
+          <div className="flex gap-14">
             <Sidebar active={active} scrollTo={scrollTo} />
-
-            <main className="flex-1 min-w-0">
-              {SECTIONS.map((section) => (
-                <SectionBlock key={section.id} section={section} />
-              ))}
+            <main className="flex-1 min-w-0 max-w-[700px] pb-24 pt-16">
+              <Article />
             </main>
           </div>
-
         </div>
       </div>
 
